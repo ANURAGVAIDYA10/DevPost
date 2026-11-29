@@ -316,4 +316,114 @@ export async function investigateIncidentAction(payload, context) {
 }
 
 
+function extractConfluenceText(node) {
+  if (!node) return "";
+
+  if (typeof node === "string") return node;
+
+  if (Array.isArray(node)) {
+    return node.map(extractConfluenceText).join(" ");
+  }
+
+  return [
+    node.text || "",
+    ...(node.content || []).map(extractConfluenceText),
+  ].join(" ");
+}
+
+export async function searchConfluenceKnowledge(payload) {
+  try {
+    const searchTerm = String(payload?.searchTerm || "").trim();
+
+    if (!searchTerm) {
+      throw new Error("A search term is required.");
+    }
+
+    // Escape quotes before placing user input into CQL.
+    const safeTerm = searchTerm.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+
+    // Search only pages in the IncidentIQ knowledge base.
+    const cql = `space = "DKB" AND type = page`;
+
+    const searchResponse = await api.asApp().requestConfluence(
+      route`/wiki/rest/api/search?cql=${cql}&limit=5`,
+      {
+        headers: {
+          Accept: "application/json",
+        },
+      }
+    );
+
+    if (!searchResponse.ok) {
+      const details = await searchResponse.text();
+      throw new Error(
+        `Confluence search failed: ${searchResponse.status} - ${details}`
+      );
+    }
+
+    const searchData = await searchResponse.json();
+    const results = searchData.results || [];
+
+    // Retrieve full page content for the top five search results.
+    const pages = await Promise.all(
+      results.slice(0, 5).map(async (result) => {
+        const contentId = result.content?.id;
+
+        if (!contentId) return null;
+
+        const pageResponse = await api.asApp().requestConfluence(
+          route`/wiki/api/v2/pages/${contentId}?body-format=storage`,
+          {
+            headers: {
+              Accept: "application/json",
+            },
+          }
+        );
+
+        if (!pageResponse.ok) {
+          console.error(
+            `Could not retrieve Confluence page ${contentId}:`,
+            pageResponse.status
+          );
+          return null;
+        }
+
+        const page = await pageResponse.json();
+
+        return {
+          id: page.id,
+          title: page.title,
+          spaceKey: "DKB",
+          url: result.url || null,
+          content: extractConfluenceText(
+            page.body?.storage?.value || ""
+          ).slice(0, 12000),
+        };
+      })
+    );
+
+    const documents = pages.filter(Boolean);
+
+    return {
+      success: true,
+      searchTerm,
+      spaceKey: "DKB",
+      totalFound: results.length,
+      documents,
+      message: documents.length
+        ? `Retrieved ${documents.length} Confluence knowledge documents.`
+        : "No matching Confluence documents were found in DKB.",
+    };
+  } catch (error) {
+    console.error("IncidentIQ Confluence search error:", error);
+
+    return {
+      success: false,
+      error: error.message,
+    };
+  }
+}
+
+
+
 export const handler = resolver.getDefinitions();
