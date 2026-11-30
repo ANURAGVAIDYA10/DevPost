@@ -1,0 +1,423 @@
+
+/* ==========================================
+   POSTMORTEM CONTAINER
+========================================== */
+
+.postmortem {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* ==========================================
+   HEADER
+========================================== */
+
+.postmortem-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.postmortem-header h2 {
+  margin: 0 0 6px;
+  color: #0f172a;
+}
+
+.postmortem-header p {
+  color: #64748b;
+  margin: 0;
+}
+
+.postmortem-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* ==========================================
+   BUTTONS
+========================================== */
+
+.postmortem-generate-btn {
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: white;
+  padding: 11px 16px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: background 0.2s ease;
+}
+
+.postmortem-generate-btn:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.postmortem-generate-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.postmortem-export-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid #2563eb;
+  border-radius: 8px;
+  background: white;
+  color: #2563eb;
+  padding: 10px 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.postmortem-export-btn:hover {
+  background: #eff6ff;
+  border-color: #1d4ed8;
+}
+
+/* ==========================================
+   REPORT STATUS
+========================================== */
+
+.postmortem-status {
+  display: inline-block;
+  background: #fef3c7;
+  color: #92400e;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 16px;
+}
+
+/* ==========================================
+   REPORT SECTIONS
+========================================== */
+
+.postmortem-section {
+  border-top: 1px solid #e2e8f0;
+  padding: 18px 0;
+}
+
+.postmortem-section h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+  color: #0f172a;
+}
+
+.postmortem-section-content {
+  color: #475569;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.postmortem-section-content p {
+  margin: 7px 0;
+}
+
+.postmortem-section-content h4 {
+  margin: 14px 0 8px;
+  color: #1e293b;
+}
+
+/* ==========================================
+   TIMELINE AND ACTION CARDS
+========================================== */
+
+.postmortem-timeline-item,
+.postmortem-item {
+  border-left: 3px solid #93c5fd;
+  padding: 10px 12px;
+  margin: 10px 0;
+  background: #f8fafc;
+  border-radius: 4px;
+  overflow-wrap: anywhere;
+}
+
+.postmortem-timeline-item strong,
+.postmortem-item strong {
+  color: #1e293b;
+}
+
+.postmortem-timeline-item p,
+.postmortem-item p {
+  margin: 6px 0;
+}
+
+.postmortem-timeline-item small,
+.postmortem-item small {
+  color: #64748b;
+  font-size: 11px;
+}
+
+/* ==========================================
+   EVIDENCE LIST
+========================================== */
+
+.postmortem-evidence-list {
+  padding-left: 22px;
+  margin: 8px 0;
+}
+
+.postmortem-evidence-list li {
+  margin-bottom: 7px;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   ROOT CAUSE CONCLUSION
+========================================== */
+
+.postmortem-conclusion {
+  background: #f8fafc;
+  border-left: 3px solid #64748b;
+  padding: 12px;
+  border-radius: 5px;
+  margin-bottom: 14px;
+}
+
+.postmortem-conclusion p {
+  margin: 5px 0;
+}
+
+/* ==========================================
+   RESOLUTION STATUS
+========================================== */
+
+.postmortem-completed {
+  color: #15803d;
+  font-weight: 600;
+}
+
+/* ==========================================
+   EMPTY STATE
+========================================== */
+
+.postmortem-empty {
+  padding: 25px;
+  text-align: center;
+  color: #64748b;
+}
+
+.postmortem-empty h3 {
+  color: #334155;
+}
+
+/* ==========================================
+   ERROR STATE
+========================================== */
+
+.postmortem-error {
+  background: #fee2e2;
+  color: #991b1b;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================
+   REPORT METADATA
+========================================== */
+
+.postmortem-metadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  border-top: 1px solid #e2e8f0;
+  padding-top: 15px;
+  margin-top: 15px;
+  color: #64748b;
+}
+
+.postmortem-metadata small {
+  font-size: 11px;
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 650px) {
+  .postmortem-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .postmortem-header-actions {
+    width: 100%;
+  }
+
+  .postmortem-generate-btn,
+  .postmortem-export-btn {
+    flex: 1;
+  }
+
+  .postmortem-section {
+    padding: 14px 0;
+  }
+
+  .postmortem-metadata {
+    flex-direction: column;
+    gap: 8px;
+  }
+}
+
+/* ==========================================
+   PDF / PRINT LAYOUT
+========================================== */
+
+@media print {
+
+  @page {
+    size: A4 portrait;
+    margin: 12mm 14mm;
+  }
+
+  html,
+  body {
+    background: white !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  body * {
+    visibility: hidden !important;
+  }
+
+  .postmortem,
+  .postmortem * {
+    visibility: visible !important;
+  }
+
+  .postmortem {
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: white !important;
+    color: #172b4d !important;
+    font-family: Arial, sans-serif !important;
+    font-size: 9pt !important;
+  }
+
+  .postmortem-header-actions,
+  .postmortem-error,
+  .postmortem-empty {
+    display: none !important;
+  }
+
+  .postmortem-header {
+    display: block !important;
+    margin-bottom: 12px !important;
+    padding-bottom: 10px !important;
+    border-bottom: 2px solid #2563eb !important;
+    break-after: avoid;
+  }
+
+  .postmortem-header h2 {
+    font-size: 19pt !important;
+    color: #172b4d !important;
+  }
+
+  .postmortem-header p {
+    color: #64748b !important;
+  }
+
+  .postmortem-status {
+    color: #92400e !important;
+    background: #fef3c7 !important;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .postmortem-section {
+    padding: 9px 0 !important;
+    border-top: 1px solid #d1d5db !important;
+  }
+
+  .postmortem-section h3 {
+    font-size: 11pt !important;
+    break-after: avoid;
+  }
+
+  .postmortem-section h4 {
+    font-size: 9.5pt !important;
+    break-after: avoid;
+  }
+
+  .postmortem-section-content {
+    font-size: 8.5pt !important;
+    line-height: 1.35 !important;
+    color: #374151 !important;
+  }
+
+  .postmortem-section-content p {
+    margin: 4px 0 !important;
+  }
+
+  .postmortem-timeline-item,
+  .postmortem-item,
+  .postmortem-conclusion {
+    margin: 5px 0 !important;
+    padding: 7px 9px !important;
+    background: #f8fafc !important;
+    border-left: 3px solid #93c5fd !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .postmortem-evidence-list {
+    padding-left: 18px !important;
+    margin: 5px 0 !important;
+  }
+
+  .postmortem-evidence-list li {
+    margin-bottom: 3px !important;
+    font-size: 8pt !important;
+  }
+
+  .postmortem p,
+  .postmortem li,
+  .postmortem small {
+    color: #374151 !important;
+  }
+
+  .postmortem strong {
+    color: #172b4d !important;
+  }
+
+  .postmortem-metadata {
+    gap: 10px !important;
+    margin-top: 12px !important;
+    padding-top: 8px !important;
+    border-top: 1px solid #d1d5db !important;
+    break-inside: avoid;
+  }
+
+  .postmortem h3,
+  .postmortem h4 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}

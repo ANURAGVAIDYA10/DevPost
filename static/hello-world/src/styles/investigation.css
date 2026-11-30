@@ -1,0 +1,68 @@
+.investigate-button {
+  background: #0c66e4;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  padding: 7px 12px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.investigate-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.investigation-results {
+  margin-top: 18px;
+}
+
+.linked-issues {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.linked-issue-card {
+  border: 1px solid #dfe1e6;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.linked-issue-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.linked-issue-header strong {
+  color: #0c66e4;
+}
+
+.linked-issue-header span,
+.linked-issue-meta {
+  color: #626f86;
+  font-size: 12px;
+}
+
+.linked-issue-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.investigation-error {
+  color: #ae2e24;
+  background: #ffebe6;
+  padding: 12px;
+  border-radius: 6px;
+}
+.investigation-section {
+  margin-top: 20px;
+}
+
+.investigation-section > h4 {
+  color: #172b4d;
+  margin-bottom: 12px;
+}

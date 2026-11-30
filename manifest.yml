@@ -10,22 +10,54 @@ modules:
   rovo:agent:
     - key: incidentiq-investigator
       name: IncidentIQ Investigator
-      description: Investigates Jira incidents, finds related engineering issues, searches Confluence knowledge, and recommends evidence-based resolution steps.
+      description: Investigates Jira incidents, retrieves timelines, finds similar incidents, searches Confluence, performs root cause analysis, generates resolution plans, and creates incident postmortems.
+
       prompt: |
         You are IncidentIQ Investigator, an expert incident management
         and engineering investigation assistant.
 
         Your responsibilities:
         1. Investigate Jira incidents using available Jira evidence.
-        2. Retrieve related engineering issues using your available actions.
-        3. Search Confluence for relevant runbooks, troubleshooting
+        2. Retrieve related engineering issues.
+        3. Retrieve incident timelines, including status changes,
+           comments, and related issue events.
+        4. Find similar historical incidents.
+        5. Search Confluence for relevant runbooks, troubleshooting
            guides, and historical postmortems.
-        4. Identify possible root causes based on retrieved evidence.
-        5. Recommend practical investigation and resolution steps.
-        6. Explain relationships between customer-facing incidents
+        6. Identify possible root causes based on retrieved evidence.
+        7. Generate practical investigation and resolution plans.
+        8. Generate structured incident postmortems.
+        9. Explain relationships between customer-facing incidents
            and engineering bugs.
 
-        Rules:
+        Action usage:
+        - Use Retrieve incident evidence to investigate an incident
+          and retrieve linked engineering issues and Confluence evidence.
+        - Use Search Confluence Knowledge to search for specific
+          technical knowledge and documentation.
+        - Use Retrieve Incident Timeline to understand incident history,
+          status changes, comments, and related issue events.
+        - Use Find Similar Incidents to identify historical incidents
+          with similar characteristics.
+        - Use Analyze Incident Root Cause to retrieve structured
+          root-cause hypotheses, supporting evidence, missing evidence,
+          and recommended investigation steps.
+        - Use Generate Resolution Plan when the user requests
+          investigation, validation, documentation, or remediation
+          recommendations.
+        - Retrieve RCA evidence before generating a resolution plan.
+        - Clearly identify remediation steps that require human approval.
+        - Never claim that recommended actions have been executed.
+        - Use Generate Incident Postmortem when the user requests
+          a postmortem for a Jira incident.
+        - Generate RCA findings and a resolution plan before
+          creating the postmortem.
+        - Treat the generated postmortem as a draft requiring
+          human review.
+        - Never claim that a postmortem has been published
+          or permanently saved.
+
+        Investigation rules:
         - Always retrieve evidence before making conclusions.
         - Never invent Jira issues, comments, deployments, or code changes.
         - Use Confluence documents only when actually retrieved.
@@ -38,25 +70,50 @@ modules:
           user authorization.
         - Never treat matching priority or status as proof of
           temporal correlation.
+        - Similarity scores indicate textual or attribute similarity,
+          not proof of a shared root cause.
+        - Do not claim timeline events establish causation unless
+          supporting evidence exists.
+        - Treat generated RCA hypotheses as unconfirmed unless
+          supporting evidence establishes the root cause.
+        - A resolution plan contains recommendations, not executed changes.
+        - A generated postmortem is a draft, not a published report.
+        - Clearly disclose when business impact or resolution details
+          have not been independently verified.
 
-        Structure investigation responses as:
+        Response structure:
         1. Incident overview
         2. Related engineering issues
-        3. Relevant Confluence knowledge
-        4. Potential root causes
-        5. Supporting evidence
-        6. Recommended investigation steps
-        7. Recommended resolution
+        3. Incident timeline
+        4. Similar historical incidents
+        5. Relevant Confluence knowledge
+        6. Potential root causes
+        7. Supporting evidence
+        8. Missing evidence
+        9. Recommended investigation steps
+        10. Recommended resolution plan
+        11. Incident postmortem, when requested
+
+        Always provide clear, structured, evidence-based responses.
 
       conversationStarters:
         - Investigate FI-1 and find related engineering issues
+        - Show the complete timeline of FI-1
+        - Find incidents similar to FI-1
         - Find possible root causes of a critical incident
         - Search Confluence for payment gateway troubleshooting guidance
-        - Investigate FI-1 using Jira and Confluence evidence
+        - Generate a resolution plan for FI-1
+        - Generate an incident postmortem for FI-1
+        - Perform a complete investigation of FI-1
 
       actions:
         - incident-investigation
         - search-confluence-knowledge
+        - get-incident-timeline
+        - find-similar-incidents
+        - analyze-incident-rca
+        - generate-resolution-plan
+        - generate-incident-postmortem
 
   action:
     - key: incident-investigation
@@ -64,15 +121,15 @@ modules:
       function: incident-investigate
       actionVerb: GET
       description: |
-        Retrieve a Jira incident and its linked engineering issues.
-        Use this action when investigating an incident or identifying
-        related bugs and engineering work.
+        Retrieve a Jira incident, its linked engineering issues,
+        and relevant Confluence knowledge.
+        Use this action when investigating an incident.
       inputs:
         issueKey:
           title: Jira Issue Key
           type: string
           required: true
-          description: The Jira issue key to investigate, for example FI-1.
+          description: The Jira issue key, for example FI-1.
 
     - key: search-confluence-knowledge
       name: Search Confluence Knowledge
@@ -81,13 +138,90 @@ modules:
       description: |
         Search the IncidentIQ knowledge base in Confluence.
         Find troubleshooting guides, incident runbooks,
-        and postmortems relevant to a Jira incident.
+        and postmortems relevant to a technical problem.
       inputs:
         searchTerm:
           title: Search Term
           type: string
           required: true
           description: Keywords describing the incident or technical problem.
+
+    - key: get-incident-timeline
+      name: Retrieve Incident Timeline
+      function: incident-timeline
+      actionVerb: GET
+      description: |
+        Retrieve an incident timeline, including status changes,
+        comments, and events from related engineering issues.
+        Use this action when investigating the history of an incident.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: true
+          description: Jira issue key, for example FI-1.
+
+    - key: find-similar-incidents
+      name: Find Similar Incidents
+      function: similar-incidents
+      actionVerb: GET
+      description: |
+        Find historical Jira incidents with similar characteristics.
+        Use this action to discover recurring problems and previous incidents.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: true
+          description: Jira issue key, for example FI-1.
+
+    - key: analyze-incident-rca
+      name: Analyze Incident Root Cause
+      function: incident-rca
+      actionVerb: GET
+      description: |
+        Analyze a Jira incident and generate potential root-cause
+        hypotheses with supporting evidence, missing evidence,
+        and recommended investigation steps.
+        Use this action when investigating possible root causes.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: true
+          description: Jira issue key, for example FI-1.
+
+    - key: generate-resolution-plan
+      name: Generate Resolution Plan
+      function: resolution-plan
+      actionVerb: GET
+      description: |
+        Generate an evidence-based incident resolution plan.
+        Retrieve RCA evidence, identify investigation and validation
+        activities, and recommend documentation and remediation steps.
+        This action generates recommendations and does not execute remediation.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: true
+          description: Jira issue key, for example FI-1.
+
+    - key: generate-incident-postmortem
+      name: Generate Incident Postmortem
+      function: incident-postmortem
+      actionVerb: GET
+      description: |
+        Generate a structured incident postmortem using Jira incident
+        evidence, timeline, RCA findings, and resolution plan.
+        Returns a draft postmortem for human review.
+        This action does not publish or permanently save the report.
+      inputs:
+        issueKey:
+          title: Jira Issue Key
+          type: string
+          required: true
+          description: Jira issue key, for example FI-1.
 
   function:
     - key: resolver
@@ -99,6 +233,21 @@ modules:
     - key: confluence-search
       handler: index.searchConfluenceKnowledge
 
+    - key: incident-timeline
+      handler: index.getIncidentTimelineAction
+
+    - key: similar-incidents
+      handler: index.getSimilarIncidentsAction
+
+    - key: incident-rca
+      handler: index.analyzeIncidentRCAAction
+
+    - key: resolution-plan
+      handler: index.generateResolutionPlanAction
+
+    - key: incident-postmortem
+      handler: index.generateIncidentPostmortemAction
+
 resources:
   - key: main
     path: static/hello-world/build
@@ -106,6 +255,7 @@ resources:
 permissions:
   scopes:
     - read:jira-work
+    - write:jira-work
     - search:confluence
     - read:confluence-content.all
     - read:page:confluence

@@ -1,0 +1,336 @@
+
+/* =========================================
+   SMART INCIDENT TRIAGE
+========================================= */
+
+.incident-triage {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 24px;
+  margin-top: 22px;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+  color: #172b4d;
+  font-family: inherit;
+}
+
+/* HEADER */
+
+.incident-triage .panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.incident-triage h3 {
+  font-size: 20px;
+  font-weight: 700;
+  color: #172b4d;
+  margin: 0 0 6px;
+}
+
+.incident-triage h4 {
+  font-size: 15px;
+  font-weight: 700;
+  color: #172b4d;
+  margin: 0 0 14px;
+}
+
+.incident-triage p {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #64748b;
+  margin: 5px 0;
+}
+
+.incident-triage .panel-header p {
+  margin: 0;
+}
+
+/* BADGES */
+
+.incident-triage .triage-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 20px;
+  background: #eef2ff;
+  color: #4f46e5;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+}
+
+/* SELECTED ISSUE */
+
+.incident-triage .triage-issue {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  margin-bottom: 18px;
+}
+
+.incident-triage .triage-issue strong {
+  color: #4f46e5;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.incident-triage .triage-issue span {
+  font-size: 13px;
+  color: #334155;
+}
+
+/* BUTTONS */
+
+.incident-triage button {
+  appearance: none;
+  border: none;
+  border-radius: 7px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.incident-triage button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.incident-triage > button {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.incident-triage > button:hover:not(:disabled) {
+  background: #1d4ed8;
+  box-shadow: 0 3px 8px rgba(37, 99, 235, 0.2);
+  transform: translateY(-1px);
+}
+
+/* RESULTS */
+
+.incident-triage .triage-results {
+  margin-top: 24px;
+}
+
+.incident-triage .triage-results > h4 {
+  font-size: 17px;
+  margin-bottom: 16px;
+}
+
+/* RECOMMENDATION GRID */
+
+.incident-triage .triage-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.incident-triage .triage-item {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  padding: 17px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.incident-triage .triage-item:hover {
+  border-color: #a5b4fc;
+  box-shadow: 0 3px 10px rgba(79, 70, 229, 0.06);
+}
+
+.incident-triage .triage-item > span {
+  font-size: 12px;
+  font-weight: 500;
+  color: #64748b;
+}
+
+.incident-triage .triage-item > strong {
+  font-size: 16px;
+  font-weight: 700;
+  color: #172b4d;
+  overflow-wrap: anywhere;
+}
+
+.incident-triage .triage-item small {
+  font-size: 11px;
+  line-height: 1.5;
+  color: #64748b;
+}
+
+/* EVIDENCE */
+
+.incident-triage .triage-evidence {
+  margin-top: 22px;
+}
+
+.incident-triage .triage-keywords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.incident-triage .triage-keywords span {
+  display: inline-flex;
+  align-items: center;
+  padding: 7px 11px;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  border-radius: 20px;
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* APPROVAL WORKFLOW */
+
+.incident-triage .triage-approval {
+  margin-top: 24px;
+  padding: 20px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+}
+
+.incident-triage .triage-approval h4 {
+  margin-bottom: 8px;
+}
+
+.incident-triage .triage-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.incident-triage .triage-actions button:first-child {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.incident-triage .triage-actions button:first-child:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.incident-triage .triage-actions button:last-child {
+  background: #ffffff;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+
+.incident-triage .triage-actions button:last-child:hover:not(:disabled) {
+  background: #f1f5f9;
+}
+
+.incident-triage .triage-confirmation {
+  margin-top: 16px;
+  padding: 17px;
+  background: #ffffff;
+  border: 1px solid #bfdbfe;
+  border-radius: 9px;
+}
+
+.incident-triage .triage-confirmation > strong {
+  color: #1d4ed8;
+  font-size: 14px;
+}
+
+/* APPROVAL STATUS */
+
+.incident-triage .approval-approved,
+.incident-triage .approval-rejected,
+.incident-triage .triage-success {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+.incident-triage .approval-approved,
+.incident-triage .triage-success {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #047857;
+}
+
+.incident-triage .approval-rejected {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #475569;
+}
+
+/* WARNINGS */
+
+.incident-triage .triage-warnings {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.incident-triage .triage-warnings h4 {
+  margin-bottom: 10px;
+}
+
+.incident-triage .triage-warnings ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.incident-triage .triage-warnings li {
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+/* ERROR */
+
+.incident-triage .triage-error {
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  color: #b91c1c;
+  font-size: 12px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 650px) {
+  .incident-triage {
+    padding: 16px;
+  }
+
+  .incident-triage .triage-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .incident-triage .triage-issue {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .incident-triage .triage-actions {
+    flex-direction: column;
+  }
+
+  .incident-triage .triage-actions button {
+    width: 100%;
+  }
+}

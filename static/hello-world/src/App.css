@@ -1,4 +1,11 @@
 
+@import "./styles/dashboard.css";
+@import "./styles/investigation.css";
+@import "./styles/rca.css";
+@import "./styles/timeline.css";
+@import "./styles/similarIncidents.css";
+@import "./styles/resolutionPlanner.css";
+
 * {
   box-sizing: border-box;
 }
@@ -66,6 +73,7 @@ body {
   border: 1px solid #e5e9f0;
   border-radius: 12px;
   padding: 22px;
+  min-width: 0;
 }
 
 .stat-card p {
@@ -84,13 +92,36 @@ body {
 
 .content {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: minmax(0, 1.2fr) minmax(420px, 1fr);
   gap: 20px;
   margin-top: 25px;
+  align-items: start;
+}
+
+.content > * {
+  min-width: 0;
 }
 
 .panel h3 {
   margin-top: 0;
+}
+
+.panel table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.panel th,
+.panel td {
+  text-align: left;
+  padding: 9px 7px;
+  border-bottom: 1px solid #dfe3eb;
+}
+
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
 }
 
 .empty-state,
@@ -121,13 +152,15 @@ footer {
   font-size: 12px;
 }
 
-@media (max-width: 800px) {
-  .stats {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
+@media (max-width: 1100px) {
   .content {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 800px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -135,65 +168,12 @@ footer {
   .stats {
     grid-template-columns: 1fr;
   }
-}
 
-.investigate-button {
-  background: #0c66e4;
-  color: white;
-  border: none;
-  border-radius: 5px;
-  padding: 7px 12px;
-  cursor: pointer;
-  font-size: 12px;
-}
+  .incidentiq {
+    padding: 16px;
+  }
 
-.investigate-button:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
-.investigation-results {
-  margin-top: 18px;
-}
-
-.linked-issues {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 15px;
-}
-
-.linked-issue-card {
-  border: 1px solid #dfe1e6;
-  border-radius: 8px;
-  padding: 12px;
-}
-
-.linked-issue-header {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.linked-issue-header strong {
-  color: #0c66e4;
-}
-
-.linked-issue-header span,
-.linked-issue-meta {
-  color: #626f86;
-  font-size: 12px;
-}
-
-.linked-issue-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.investigation-error {
-  color: #ae2e24;
-  background: #ffebe6;
-  padding: 12px;
-  border-radius: 6px;
+  .panel {
+    padding: 15px;
+  }
 }

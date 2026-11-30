@@ -1,0 +1,391 @@
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 100px;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f6fa;
+  color: #172b4d;
+}
+
+.incidentiq {
+  min-height: 100vh;
+  padding: 24px 28px;
+  max-width: 1800px;
+  margin: 0 auto;
+}
+
+/* ==========================================
+   WELCOME SECTION
+========================================== */
+
+.welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 26px 0;
+  margin-bottom: 18px;
+  border-bottom: 1px solid #dfe3eb;
+}
+
+.welcome-eyebrow {
+  display: block;
+  color: #6554c0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  margin-bottom: 9px;
+}
+
+.welcome h2 {
+  font-size: 25px;
+  margin: 0 0 8px;
+  color: #172b4d;
+}
+
+.welcome p {
+  color: #6b778c;
+  font-size: 13px;
+  margin: 0 0 12px;
+  line-height: 1.6;
+}
+
+.project-indicator {
+  display: inline-block;
+  color: #42526e;
+  font-size: 11px;
+  background: #ebecf0;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+.dashboard-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #e3fcef;
+  color: #00875a;
+  padding: 9px 13px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  background: #00875a;
+  border-radius: 50%;
+}
+
+/* ==========================================
+   QUICK NAVIGATION
+========================================== */
+
+.dashboard-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 12px 15px;
+  margin-bottom: 22px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid #e5e9f0;
+  border-radius: 10px;
+  box-shadow: 0 3px 12px rgba(9, 30, 66, 0.05);
+}
+
+.dashboard-nav-label {
+  color: #8993a4;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  white-space: nowrap;
+}
+
+.dashboard-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.dashboard-nav-links a {
+  display: inline-block;
+  padding: 8px 11px;
+  border-radius: 6px;
+  color: #42526e;
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 600;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.dashboard-nav-links a:hover {
+  background: #e9e7ff;
+  color: #6554c0;
+}
+
+/* ==========================================
+   DASHBOARD MESSAGES
+========================================== */
+
+.dashboard-message,
+.dashboard-error {
+  padding: 14px 17px;
+  margin-bottom: 18px;
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.dashboard-message {
+  background: #deebff;
+  color: #0747a6;
+}
+
+.dashboard-error {
+  background: #ffebe6;
+  border: 1px solid #ffbdad;
+  color: #bf2600;
+}
+
+.dashboard-error p {
+  margin-bottom: 0;
+}
+
+.loading-indicator {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 9px;
+  border: 2px solid #0747a6;
+  border-right-color: transparent;
+  border-radius: 50%;
+  vertical-align: middle;
+  animation: dashboard-spin 0.8s linear infinite;
+}
+
+@keyframes dashboard-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==========================================
+   STATISTICS
+========================================== */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: #fff;
+  border: 1px solid #e5e9f0;
+  border-radius: 10px;
+  padding: 20px;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.stat-card:hover {
+  box-shadow: 0 5px 16px rgba(9, 30, 66, 0.07);
+  transform: translateY(-2px);
+}
+
+.stat-card p {
+  color: #6b778c;
+  font-size: 12px;
+}
+
+.stat-card h2 {
+  font-size: 28px;
+  margin: 12px 0 0;
+}
+
+.stat-icon {
+  font-size: 23px;
+}
+
+/* ==========================================
+   MAIN DASHBOARD LAYOUT
+========================================== */
+
+.content {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 22px;
+  margin-top: 10px;
+}
+
+.dashboard-left-column,
+.dashboard-right-column {
+  min-width: 0;
+}
+
+.dashboard-left-column {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.dashboard-right-column {
+  min-width: 0;
+}
+
+.dashboard-section {
+  min-width: 0;
+  scroll-margin-top: 100px;
+}
+
+/* ==========================================
+   PANELS AND TABLES
+========================================== */
+
+.panel {
+  background: #fff;
+  border: 1px solid #e5e9f0;
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.panel h3 {
+  margin-top: 0;
+}
+
+.panel table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+.panel th,
+.panel td {
+  text-align: left;
+  padding: 10px 8px;
+  border-bottom: 1px solid #dfe3eb;
+}
+
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.empty-state,
+.ai-box {
+  text-align: center;
+  padding: 45px 15px;
+  color: #6b778c;
+}
+
+.empty-state span,
+.ai-box > span:first-child {
+  font-size: 30px;
+}
+
+.coming-soon {
+  display: inline-block;
+  background: #e9e7ff;
+  color: #6554c0;
+  padding: 8px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+}
+
+/* ==========================================
+   FOOTER
+========================================== */
+
+.dashboard-footer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 35px;
+  padding: 20px 10px;
+  border-top: 1px solid #dfe3eb;
+  color: #8993a4;
+  font-size: 11px;
+  text-align: center;
+}
+
+.dashboard-footer strong {
+  color: #42526e;
+}
+
+/* ==========================================
+   RESPONSIVE DESIGN
+========================================== */
+
+@media (max-width: 1100px) {
+  .content {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-right-column {
+    order: -1;
+  }
+}
+
+@media (max-width: 800px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .incidentiq {
+    padding: 18px;
+  }
+
+  .dashboard-nav {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 9px;
+  }
+}
+
+@media (max-width: 500px) {
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .incidentiq {
+    padding: 12px;
+  }
+
+  .welcome {
+    padding: 18px 0;
+  }
+
+  .welcome h2 {
+    font-size: 21px;
+  }
+
+  .dashboard-nav-links {
+    gap: 4px;
+  }
+
+  .dashboard-nav-links a {
+    padding: 7px 8px;
+    font-size: 10px;
+  }
+
+  .panel {
+    padding: 14px;
+  }
+}
