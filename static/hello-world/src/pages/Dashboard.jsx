@@ -1,12 +1,15 @@
 
-import React from "react";
+import React, { useState } from "react";
 
 import useDashboard from "../hooks/useDashboard";
 
 import Header from "../components/Header";
+import EaziLogo from "../components/EaziLogo";
+
 import StatCard from "../components/StatCard";
 import RecentIssues from "../components/RecentIssues";
 import InvestigationPanel from "../components/InvestigationPanel";
+import IncidentAnalytics from "../components/IncidentAnalytics";
 
 import IncidentTriage from "../components/Triage/IncidentTriage";
 import ResolutionPlanner from "../components/ResolutionPlanner/ResolutionPlanner";
@@ -15,13 +18,21 @@ import ChangeImpact from "../components/ChangeImpact/ChangeImpact";
 
 import "../styles/triage.css";
 import "../styles/changeImpact.css";
+import "../styles/dashboard.css";
 
 function Dashboard() {
+  const [showAnalytics, setShowAnalytics] = useState(false);
+
   const {
     dashboard,
     loading,
     error,
     stats,
+
+    analytics,
+    analyticsLoading,
+    analyticsError,
+    refreshAnalytics,
 
     investigating,
     selectedIssue,
@@ -65,27 +76,45 @@ function Dashboard() {
     { id: "postmortem", label: "Postmortem" },
   ];
 
+  function toggleAnalytics() {
+    setShowAnalytics((previous) => !previous);
+  }
+
   return (
     <div className="incidentiq">
+
+      {/* PAGE HEADER */}
       <Header />
 
-      {/* WELCOME */}
+      {/* WELCOME / INCIDENT COMMAND CENTER */}
       <section className="welcome">
-        <div>
+        <div className="welcome-content">
+
           <span className="welcome-eyebrow">
             INCIDENT INTELLIGENCE PLATFORM
           </span>
 
-          <h2>Incident Command Center</h2>
+          <div className="welcome-title-row">
+            <EaziLogo className="eazi-page-logo" />
+
+            <h2>Incident Command Center</h2>
+          </div>
 
           <p>
             Monitor, investigate and resolve incidents with
             intelligent, evidence-based insights.
           </p>
 
-          <span className="project-indicator">
-            Project: {dashboard?.projectKey || "Loading..."}
-          </span>
+          <div className="project-indicator">
+            <span className="project-indicator-dot" />
+
+            <span>
+              All Projects
+              {dashboard?.projectCount !== undefined &&
+                ` · ${dashboard.projectCount} accessible`}
+            </span>
+          </div>
+
         </div>
 
         <div className="dashboard-status">
@@ -95,19 +124,51 @@ function Dashboard() {
       </section>
 
       {/* QUICK NAVIGATION */}
-      <nav className="dashboard-nav" aria-label="Dashboard navigation">
-        <span className="dashboard-nav-label">QUICK ACCESS</span>
+      <nav
+        className="dashboard-nav"
+        aria-label="Dashboard navigation"
+      >
+        <span className="dashboard-nav-label">
+          QUICK ACCESS
+        </span>
 
         <div className="dashboard-nav-links">
+
+          <button
+            type="button"
+            className={`dashboard-nav-analytics ${
+              showAnalytics ? "active" : ""
+            }`}
+            onClick={toggleAnalytics}
+            aria-expanded={showAnalytics}
+            aria-controls="incident-analytics"
+          >
+            <i className="fa-solid fa-chart-line" />
+
+            Analytics
+
+            <i
+              className={`fa-solid ${
+                showAnalytics
+                  ? "fa-chevron-up"
+                  : "fa-chevron-down"
+              } analytics-nav-chevron`}
+            />
+          </button>
+
           {navigationItems.map((item) => (
-            <a key={item.id} href={`#${item.id}`}>
+            <a
+              key={item.id}
+              href={`#${item.id}`}
+            >
               {item.label}
             </a>
           ))}
+
         </div>
       </nav>
 
-      {/* LOADING */}
+      {/* LOADING STATE */}
       {loading && (
         <div className="dashboard-message">
           <span className="loading-indicator" />
@@ -115,16 +176,22 @@ function Dashboard() {
         </div>
       )}
 
-      {/* ERROR */}
+      {/* ERROR STATE */}
       {error && (
-        <div className="dashboard-error" role="alert">
+        <div
+          className="dashboard-error"
+          role="alert"
+        >
           <strong>Unable to load Jira data</strong>
           <p>{error}</p>
         </div>
       )}
 
-      {/* STATISTICS */}
-      <section className="stats" aria-label="Incident statistics">
+      {/* INCIDENT STATISTICS */}
+      <section
+        className="stats"
+        aria-label="Incident statistics"
+      >
         {stats.map((item) => (
           <StatCard
             key={item.title}
@@ -134,13 +201,32 @@ function Dashboard() {
         ))}
       </section>
 
-      {/* MAIN CONTENT */}
+      {/* COLLAPSIBLE ANALYTICS */}
+      {showAnalytics && (
+        <section
+          id="incident-analytics"
+          className="dashboard-section analytics-section"
+        >
+          <IncidentAnalytics
+            analytics={analytics}
+            loading={analyticsLoading}
+            error={analyticsError}
+            onRefresh={refreshAnalytics}
+          />
+        </section>
+      )}
+
+      {/* MAIN DASHBOARD WORKSPACE */}
       <section className="content">
 
         {/* LEFT WORKSPACE */}
         <div className="dashboard-left-column">
 
-          <section id="recent-issues" className="dashboard-section">
+          {/* RECENT ISSUES */}
+          <section
+            id="recent-issues"
+            className="dashboard-section"
+          >
             <RecentIssues
               issues={dashboard?.recentIssues || []}
               loading={loading}
@@ -150,15 +236,29 @@ function Dashboard() {
             />
           </section>
 
-          <section id="change-impact" className="dashboard-section">
+          {/* CHANGE IMPACT */}
+          <section
+            id="change-impact"
+            className="dashboard-section"
+          >
             <ChangeImpact />
           </section>
 
-          <section id="incident-triage" className="dashboard-section">
-            <IncidentTriage selectedIssue={selectedIssue} />
+          {/* SMART INCIDENT TRIAGE */}
+          <section
+            id="incident-triage"
+            className="dashboard-section"
+          >
+            <IncidentTriage
+              selectedIssue={selectedIssue}
+            />
           </section>
 
-          <section id="resolution-planner" className="dashboard-section">
+          {/* RESOLUTION PLANNER */}
+          <section
+            id="resolution-planner"
+            className="dashboard-section"
+          >
             <ResolutionPlanner
               selectedIssue={selectedIssue}
               rcaReport={rcaReport}
@@ -169,7 +269,11 @@ function Dashboard() {
             />
           </section>
 
-          <section id="postmortem" className="dashboard-section">
+          {/* POSTMORTEM */}
+          <section
+            id="postmortem"
+            className="dashboard-section"
+          >
             <Postmortem
               selectedIssue={selectedIssue}
               report={postmortem}
@@ -182,7 +286,10 @@ function Dashboard() {
         </div>
 
         {/* RIGHT WORKSPACE */}
-        <div id="investigation" className="dashboard-right-column">
+        <div
+          id="investigation"
+          className="dashboard-right-column"
+        >
           <InvestigationPanel
             selectedIssue={selectedIssue}
             investigating={investigating}
@@ -212,8 +319,12 @@ function Dashboard() {
       {/* FOOTER */}
       <footer className="dashboard-footer">
         <strong>IncidentIQ</strong>
-        <span>From Incident to Insight. From Insight to Resolution.</span>
+
+        <span>
+          From Incident to Insight. From Insight to Resolution.
+        </span>
       </footer>
+
     </div>
   );
 }

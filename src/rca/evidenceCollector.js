@@ -13,7 +13,7 @@ import {
 } from "../services/confluenceService";
 
 export async function collectIncidentEvidence(issueKey) {
-  // 1. Retrieve the incident from Jira.
+  // 1. Retrieve the source Jira issue.
   const jiraData = await getIncidentByKey(issueKey);
   const fields = jiraData.fields;
 
@@ -28,30 +28,43 @@ export async function collectIncidentEvidence(issueKey) {
     updated: fields.updated,
   };
 
-  // 2. Retrieve linked engineering issues.
+  // 2. Retrieve directly linked Jira issues.
   const linkedIssues = mapLinkedIssues(
     fields.issuelinks || []
   );
 
-  // 3. Search the IncidentIQ Confluence knowledge base.
-  const searchTerm = `${incident.summary} ${incident.description}`;
+  // 3. Search Confluence using the incident's actual details.
+  const searchTerm = [
+    incident.summary,
+    incident.description,
+  ]
+    .filter(Boolean)
+    .join(" ");
 
-  const knowledgeResult = await searchConfluencePages(searchTerm);
+  const knowledgeResult = await searchConfluencePages(
+    searchTerm
+  );
 
   if (!knowledgeResult.success) {
     throw new Error(
-      knowledgeResult.error || "Confluence knowledge retrieval failed."
+      knowledgeResult.error ||
+      "Confluence knowledge retrieval failed."
     );
   }
 
-  return {
-    incident,
-    linkedIssues,
-    documents: knowledgeResult.documents || [],
-    evidenceSources: {
-      jiraIncident: true,
-      linkedIssues: linkedIssues.length,
-      confluenceDocuments: knowledgeResult.documents?.length || 0,
-    },
-  };
+return {
+  incident,
+  linkedIssues,
+
+  documents: knowledgeResult.documents || [],
+  relatedDocuments: knowledgeResult.relatedDocuments || [],
+
+  evidenceSources: {
+    jiraIncident: true,
+    linkedIssues: linkedIssues.length,
+    confluenceDocuments: knowledgeResult.documents?.length || 0,
+    relatedKnowledgeDocuments:
+      knowledgeResult.relatedDocuments?.length || 0,
+  },
+};
 }

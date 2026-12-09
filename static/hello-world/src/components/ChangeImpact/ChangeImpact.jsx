@@ -405,52 +405,7 @@ function ChangeImpact() {
 
           </section>
 
-          {/* METHODOLOGY */}
-
-          <section className="impact-methodology">
-
-            <h4>Analysis Methodology</h4>
-
-            <p>
-              {report.methodology?.type ||
-                "Deterministic evidence-based scoring"}
-            </p>
-
-            <p>
-              Direct Jira link: +50 | Shared component: +25 |
-              Shared label: +15 | Shared keyword: +3
-            </p>
-
-            <p>
-              Projects analyzed:{" "}
-              {(report.evidenceSummary?.projectsAnalyzed || []).join(", ") ||
-                "Not available"}
-            </p>
-
-            <p>
-              Analysis generated:{" "}
-              {report.analyzedAt
-                ? new Date(report.analyzedAt).toLocaleString()
-                : "Unknown"}
-            </p>
-
-          </section>
-
-          {/* WARNINGS */}
-
-          <section className="impact-warnings">
-
-            <h4>Assessment Limitations</h4>
-
-            <ul>
-              {(report.warnings || []).map((warning, index) => (
-                <li key={index}>
-                  {warning}
-                </li>
-              ))}
-            </ul>
-
-          </section>
+         
 
         </div>
       )}

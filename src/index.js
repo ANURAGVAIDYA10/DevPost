@@ -70,6 +70,13 @@ import {
   runChangeImpactResolver,
 } from "./resolvers/changeImpact";
 
+// DELEGATION IMPORTS
+import {
+  registerDelegationResolvers,
+} from "./delegation/resolvers/delegation";
+import {
+  handleDelegationIssueAssigned,
+} from "./delegation/events/issueAssigned";
 // ==========================================
 // CREATE FORGE RESOLVER
 // ==========================================
@@ -97,6 +104,9 @@ registerResolutionPlannerResolvers(resolver);
 
 // Postmortem functionality
 registerPostmortemResolvers(resolver);
+
+// Delegation Management functionality
+registerDelegationResolvers(resolver);
 
 // Smart Incident Triage functionality
 resolver.define(
@@ -134,3 +144,4 @@ export {
 // ==========================================
 
 export const handler = resolver.getDefinitions();
+export { handleDelegationIssueAssigned };

@@ -1,0 +1,282 @@
+/* =========================================
+   EAZI SOLUTIONS — DELEGATION LAYOUT
+   Structural styling only. Feature components
+   keep their own stylesheets.
+========================================= */
+
+.delegation-page {
+  position: relative;
+  isolation: isolate;
+}
+
+.delegation-page > * {
+  min-width: 0;
+}
+
+.delegation-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.delegation-header > div {
+  min-width: 0;
+}
+
+.delegation-welcome {
+  position: relative;
+  margin: 24px 0 20px;
+}
+
+.delegation-stats {
+  align-items: stretch;
+}
+
+.delegation-stat-card {
+  min-width: 0;
+}
+
+.delegation-empty-state {
+  position: relative;
+  overflow: hidden;
+}
+
+.delegation-empty-state::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #6554d9, #3689e8, #20a783);
+  content: "";
+}
+
+@media (max-width: 650px) {
+  .delegation-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* =========================================
+   EAZI — DUAL ACTION NAVIGATION
+========================================= */
+
+.eazi-main-content .dc-navigation {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 20px;
+}
+
+/* Base card */
+
+.eazi-main-content .dc-navigation-card {
+  --nav-accent: #347fe0;
+  --nav-soft: #edf4ff;
+  --nav-glow: rgba(52, 127, 224, 0.12);
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  min-height: 112px;
+  padding: 20px 23px;
+  overflow: hidden;
+
+  border: 1px solid #e2e9f4;
+  border-radius: 15px;
+
+  background: linear-gradient(
+    120deg,
+    #ffffff 0%,
+    #f9fbff 100%
+  );
+
+  color: #1b2e50;
+  text-align: left;
+  cursor: pointer;
+
+  box-shadow: 0 5px 16px rgba(31, 53, 88, 0.035);
+
+  transition:
+    transform 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    background 220ms ease;
+}
+
+/* Blue identity: My Delegations */
+
+.eazi-main-content .dc-navigation-card:first-child {
+  --nav-accent: #347fe0;
+  --nav-soft: #eaf2ff;
+  --nav-glow: rgba(52, 127, 224, 0.13);
+}
+
+/* Violet identity: Incoming Requests */
+
+.eazi-main-content .dc-navigation-card:nth-child(2) {
+  --nav-accent: #7858d6;
+  --nav-soft: #f0ebff;
+  --nav-glow: rgba(120, 88, 214, 0.13);
+}
+
+/* Decorative background glow */
+
+.eazi-main-content .dc-navigation-card::before {
+  position: absolute;
+  z-index: -1;
+  top: -65px;
+  right: -45px;
+  width: 175px;
+  height: 175px;
+  border-radius: 50%;
+  background: var(--nav-glow);
+  opacity: 0;
+  transform: scale(0.65);
+  transition: opacity 250ms ease, transform 350ms ease;
+  content: "";
+}
+
+/* Bottom accent */
+
+.eazi-main-content .dc-navigation-card::after {
+  position: absolute;
+  right: 22px;
+  bottom: 0;
+  left: 22px;
+  height: 3px;
+  border-radius: 5px 5px 0 0;
+  background: linear-gradient(
+    90deg,
+    var(--nav-accent),
+    transparent
+  );
+  opacity: 0;
+  transform: scaleX(0.35);
+  transform-origin: left;
+  transition: opacity 220ms ease, transform 250ms ease;
+  content: "";
+}
+
+/* Hover interaction */
+
+.eazi-main-content .dc-navigation-card:hover {
+  z-index: 2;
+  border-color: color-mix(in srgb, var(--nav-accent) 48%, white);
+  background: linear-gradient(
+    120deg,
+    #ffffff,
+    var(--nav-soft)
+  );
+  transform: translateY(-4px);
+  box-shadow:
+    0 13px 27px var(--nav-glow),
+    0 3px 8px rgba(31, 53, 88, 0.04);
+}
+
+.eazi-main-content .dc-navigation-card:hover::before {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.eazi-main-content .dc-navigation-card:hover::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+/* Selected state */
+
+.eazi-main-content .dc-navigation-card.active {
+  border-color: var(--nav-accent);
+  background: linear-gradient(
+    120deg,
+    #ffffff,
+    var(--nav-soft)
+  );
+  box-shadow:
+    inset 0 0 0 1px var(--nav-glow),
+    0 7px 20px var(--nav-glow);
+}
+
+.eazi-main-content .dc-navigation-card.active::before {
+  opacity: 0.8;
+  transform: scale(1);
+}
+
+.eazi-main-content .dc-navigation-card.active::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+/* Icon area — supports a direct icon wrapper */
+
+.eazi-main-content .dc-navigation-card > :first-child {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+/* Text hierarchy */
+
+.eazi-main-content .dc-navigation-card h3,
+.eazi-main-content .dc-navigation-card strong {
+  color: #203452;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
+  transition: color 200ms ease;
+}
+
+.eazi-main-content .dc-navigation-card p {
+  margin-top: 5px;
+  color: #7c899e;
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+/* Arrow movement */
+
+.eazi-main-content .dc-navigation-card:hover .dc-navigation-arrow {
+  color: var(--nav-accent);
+  transform: translateX(5px);
+}
+
+.eazi-main-content .dc-navigation-arrow {
+  margin-left: auto;
+  color: #8998ad;
+  transition: transform 220ms ease, color 220ms ease;
+}
+
+/* Keyboard interaction */
+
+.eazi-main-content .dc-navigation-card:focus-visible {
+  outline: 3px solid var(--nav-glow);
+  outline-offset: 4px;
+}
+
+/* Reduced motion accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .eazi-main-content .dc-navigation-card,
+  .eazi-main-content .dc-navigation-card::before,
+  .eazi-main-content .dc-navigation-card::after {
+    transition: none;
+  }
+}
+
+/* Responsive */
+
+@media (max-width: 700px) {
+  .eazi-main-content .dc-navigation {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .eazi-main-content .dc-navigation-card {
+    min-height: 95px;
+    padding: 17px;
+  }
+}

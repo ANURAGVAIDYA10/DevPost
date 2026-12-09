@@ -1,0 +1,174 @@
+/* =================================
+   JIRA WORKLOAD TABLE ENHANCEMENTS
+================================= */
+
+.dc-issues-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.dc-issues-table th {
+  padding: 17px 16px;
+  background: #f7f8fc;
+  color: #64748b;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  text-align: left;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.dc-issues-table td {
+  padding: 17px 16px;
+  font-size: 13px;
+  color: #475569;
+  border-bottom: 1px solid #edf0f4;
+  transition: background 0.2s ease;
+}
+
+.dc-issues-table tbody tr:hover td {
+  background: #f5f8ff;
+}
+
+.dc-issues-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* Clickable Jira issue */
+
+.dc-issue-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #2563eb;
+  font-weight: 700;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.dc-issue-link:hover {
+  color: #1d4ed8;
+  text-decoration: underline;
+}
+
+.dc-issue-link-icon {
+  font-size: 12px;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.dc-issue-link:hover .dc-issue-link-icon {
+  opacity: 1;
+}
+
+/* Summary */
+
+.dc-issue-summary {
+  color: #1e293b !important;
+  font-weight: 500;
+}
+
+/* Project badge */
+
+.dc-project-badge {
+  display: inline-block;
+  padding: 5px 10px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Priority badges */
+
+.dc-priority-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.dc-badge-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.priority-high {
+  background: #fef2f2;
+  color: #dc2626;
+}
+
+.priority-medium {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.priority-low {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+/* Status badges */
+
+.dc-status-badge {
+  display: inline-block;
+  padding: 6px 11px;
+  border-radius: 20px;
+  background: #eff6ff;
+  color: #2563eb;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.dc-status-badge.in-progress {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.dc-status-badge.done,
+.dc-status-badge.closed,
+.dc-status-badge.resolved {
+  background: #ecfdf5;
+  color: #047857;
+}
+
+/* Due date */
+
+.dc-due-date {
+  color: #64748b;
+  font-size: 12px;
+}
+.dc-issue-link {
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: #2563eb;
+  font-weight: 700;
+  cursor: pointer;
+  font-size: inherit;
+}
+
+.dc-issue-link:hover {
+  color: #1d4ed8;
+  text-decoration: underline;
+}
+/* Improve first column spacing */
+.dc-issues-table th:first-child,
+.dc-issues-table td:first-child {
+  padding-left: 20px;
+  padding-right: 20px;
+}
+
+.dc-issue-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}

@@ -165,3 +165,233 @@
     align-items: flex-start;
   }
 }
+
+/* =========================================
+   TIMELINE IMPROVEMENTS
+========================================= */
+
+.timeline-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.timeline-title-row,
+.similar-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.timeline-title-row h3,
+.similar-title-row h3 {
+  margin: 0;
+}
+
+.timeline-event-count,
+.similar-match-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: #f0edff;
+  color: #6651d9;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.timeline-heading p {
+  margin-top: 5px;
+  color: #8991a1;
+  font-size: 11px;
+}
+
+.timeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.timeline-refresh-button,
+.similar-refresh-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+  color: #6250c8;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.timeline-refresh-button:hover:not(:disabled),
+.similar-refresh-button:hover:not(:disabled) {
+  background: #f4f1ff;
+  border-color: #c9c0ff;
+}
+
+.timeline-refresh-button:disabled,
+.similar-refresh-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Shared expand controls */
+
+.timeline-expand-button,
+.similar-expand-button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 12px;
+  padding: 10px;
+  border: 1px solid #e7e5f5;
+  border-radius: 8px;
+  background: #faf9ff;
+  color: #6250c8;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.timeline-expand-button:hover,
+.similar-expand-button:hover {
+  background: #f0edff;
+  border-color: #c9c0ff;
+}
+
+/* =========================================
+   SIMILAR INCIDENT IMPROVEMENTS
+========================================= */
+
+.similar-incidents-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.similar-incidents-header p {
+  margin-top: 5px;
+  color: #8991a1;
+  font-size: 11px;
+}
+
+.similar-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.similar-summary-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #e9ebf2;
+  border-radius: 9px;
+  background: #f9faff;
+}
+
+.similar-summary-icon {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: #efedff;
+  color: #6651d9;
+  font-size: 12px;
+}
+
+.similar-summary-card div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.similar-summary-card strong {
+  font-size: 19px;
+  color: #27334a;
+}
+
+.similar-summary-card span:not(.similar-summary-icon) {
+  font-size: 10px;
+  color: #8991a1;
+}
+
+.similar-incidents-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Loading and empty states */
+
+.similar-state {
+  padding: 22px 12px;
+  text-align: center;
+  color: #8991a1;
+  font-size: 12px;
+}
+
+.similar-state i {
+  margin-bottom: 8px;
+  color: #6651d9;
+  font-size: 18px;
+}
+
+.similar-state p {
+  margin: 5px 0 0;
+}
+
+.similar-error {
+  padding: 14px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fff7f7;
+  color: #b42318;
+  font-size: 12px;
+}
+
+.similar-error p {
+  margin: 5px 0 10px;
+  overflow-wrap: anywhere;
+}
+
+/* Responsive */
+
+@media (max-width: 600px) {
+  .timeline-heading,
+  .similar-incidents-header {
+    align-items: flex-start;
+  }
+
+  .similar-summary {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .similar-summary-card {
+    padding: 9px;
+  }
+
+  .similar-summary-card strong {
+    font-size: 16px;
+  }
+}

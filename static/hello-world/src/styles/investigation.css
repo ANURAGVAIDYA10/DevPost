@@ -66,3 +66,117 @@
   color: #172b4d;
   margin-bottom: 12px;
 }
+
+/* Recent Issues Header */
+.recent-issues-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.recent-issues-header h3 {
+  margin-bottom: 5px;
+}
+
+.recent-issues-header p {
+  margin: 0;
+  color: #7b8495;
+  font-size: 12px;
+}
+
+.recent-issues-count {
+  background: #f0edff;
+  color: #6651d9;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* Pagination */
+.recent-issues-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding-top: 18px;
+  margin-top: 12px;
+  border-top: 1px solid #edf0f5;
+}
+
+.pagination-info {
+  color: #7b8495;
+  font-size: 12px;
+}
+
+.pagination-controls,
+.pagination-pages {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pagination-arrow,
+.pagination-page {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+  color: #596174;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.pagination-page.active {
+  background: #6651d9;
+  border-color: #6651d9;
+  color: #fff;
+  box-shadow: 0 3px 8px rgba(102, 81, 217, 0.2);
+}
+
+.pagination-arrow:hover:not(:disabled),
+.pagination-page:hover:not(.active) {
+  background: #f3f0ff;
+  border-color: #c9c0ff;
+  color: #6651d9;
+}
+
+.pagination-arrow:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.recent-issues-empty {
+  text-align: center;
+  padding: 35px 15px;
+  color: #8991a1;
+}
+
+.recent-issues-empty i {
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+
+@media (max-width: 600px) {
+  .recent-issues-pagination {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pagination-controls {
+    justify-content: space-between;
+  }
+
+  .pagination-arrow {
+    font-size: 11px;
+  }
+}

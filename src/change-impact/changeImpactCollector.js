@@ -106,15 +106,14 @@ function mapIssue(issue) {
 // ==========================================
 
 async function fetchIssue(issueKey) {
-  const response = await api.asUser().requestJira(
-    route`/rest/api/3/issue/${issueKey}`,
-    {
-      headers: {
-        Accept: "application/json",
-      },
-      // Fields are specified through the URL below.
-    }
-  );
+const response = await api.asUser().requestJira(
+  route`/rest/api/3/issue/${issueKey}?fields=${ISSUE_FIELDS.join(",")}`,
+  {
+    headers: {
+      Accept: "application/json",
+    },
+  }
+);
 
   if (!response.ok) {
     const errorText = await response.text();
@@ -294,21 +293,35 @@ export async function collectChangeImpactEvidence(issueKey) {
   );
 
   // 6. Remove duplicate candidates
-  const candidateMap = new Map();
+const candidateMap = new Map();
 
-  for (const issue of projectIssues) {
-    if (issue.key !== normalizedKey) {
-      candidateMap.set(issue.key, issue);
-    }
+// Add project-search results first.
+for (const issue of projectIssues) {
+  if (issue.key !== normalizedKey) {
+    candidateMap.set(issue.key, issue);
   }
+}
 
-  for (const issue of linkedIssues) {
-    if (issue.key !== normalizedKey) {
-      candidateMap.set(issue.key, issue);
-    }
+// Merge linked issue records afterwards.
+for (const issue of linkedIssues) {
+  if (issue.key !== normalizedKey) {
+    const existing = candidateMap.get(issue.key) || {};
+
+    candidateMap.set(issue.key, {
+      ...existing,
+      ...issue,
+      components: issue.components?.length
+        ? issue.components
+        : existing.components || [],
+      labels: issue.labels?.length
+        ? issue.labels
+        : existing.labels || [],
+      description: issue.description || existing.description || "",
+    });
   }
+}
 
-  const allCandidates = [...candidateMap.values()];
+const allCandidates = [...candidateMap.values()];
 
   // 7. Calculate evidence counts
   const projectCounts = {};

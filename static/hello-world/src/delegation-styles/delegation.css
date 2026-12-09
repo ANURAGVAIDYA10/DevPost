@@ -1,0 +1,46 @@
+
+.delegation-workload-panel {
+  margin-top: 25px;
+  padding: 22px;
+  background: #ffffff;
+  border: 1px solid #e5e9f0;
+  border-radius: 12px;
+}
+
+.delegation-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.delegation-panel-header h2 {
+  margin: 0 0 7px;
+  color: #172b4d;
+  font-size: 19px;
+}
+
+.delegation-panel-header p {
+  margin: 0;
+  color: #6b778c;
+  font-size: 13px;
+}
+
+.delegation-panel-header > span {
+  background: #eaf1ff;
+  color: #2457a6;
+  padding: 8px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.delegation-user-name {
+  font-size: 16px !important;
+}
+
+.delegation-pagination-note {
+  color: #6b778c;
+  font-size: 12px;
+  margin-top: 15px;
+}

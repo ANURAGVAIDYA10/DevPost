@@ -5,7 +5,16 @@ modules:
       resource: main
       resolver:
         function: resolver
-      title: incidentiq
+      title: Eazi Solutions
+  trigger:
+    - key: eazi-delegation-issue-assigned
+      function: delegation-assigned
+      events:
+        - avi:jira:assigned:issue
+        - avi:jira:created:issue
+      filter:
+        ignoreSelf: true
+      
 
   rovo:agent:
     - key: incidentiq-investigator
@@ -226,6 +235,9 @@ modules:
   function:
     - key: resolver
       handler: index.handler
+    
+    - key: delegation-assigned
+      handler: index.handleDelegationIssueAssigned
 
     - key: incident-investigate
       handler: index.investigateIncidentAction
@@ -259,6 +271,8 @@ permissions:
     - search:confluence
     - read:confluence-content.all
     - read:page:confluence
+    - read:jira-user
+    - storage:app
 
 app:
   runtime:

@@ -1,24 +1,15 @@
 
- // ==========================================
- // CHANGE IMPACT ANALYZER
- // ==========================================
-
 const STOP_WORDS = new Set([
-  "the", "and", "for", "with", "from", "this",
-  "that", "are", "was", "were", "has", "have",
-  "had", "into", "after", "before", "when",
-  "where", "what", "which", "will", "would",
-  "could", "should", "can", "not", "but",
-  "its", "our", "their", "there", "then",
-  "been", "being", "all", "any", "some",
-  "issue", "task", "bug", "story",
-  "doc", "paragraph", "text", "content", "node",
-"issue", "jira", "project", "description"
+  "the", "and", "for", "with", "from", "this", "that",
+  "are", "was", "were", "has", "have", "had", "into",
+  "after", "before", "when", "where", "what", "which",
+  "will", "would", "could", "should", "can", "not",
+  "but", "its", "our", "their", "there", "then",
+  "been", "being", "all", "any", "some", "issue",
+  "task", "bug", "story", "doc", "paragraph", "text",
+  "content", "node", "jira", "project", "description",
+  "test", "testing",
 ]);
-
-// ==========================================
-// TEXT NORMALIZATION
-// ==========================================
 
 function tokenize(text) {
   return [...new Set(
@@ -26,9 +17,17 @@ function tokenize(text) {
       .toLowerCase()
       .replace(/[^a-z0-9\s-]/g, " ")
       .split(/\s+/)
-      .map(word => word.trim())
-      .filter(word => word.length > 2 && !STOP_WORDS.has(word))
+      .map((word) => word.trim())
+      .filter((word) => word.length > 2 && !STOP_WORDS.has(word))
   )];
+}
+
+function normalizeNames(items, property) {
+  return (items || [])
+    .map((item) => String(
+      typeof item === "string" ? item : item?.[property] || ""
+    ).toLowerCase().trim())
+    .filter(Boolean);
 }
 
 function getText(issue) {
@@ -36,81 +35,56 @@ function getText(issue) {
     issue.summary,
     issue.description,
     ...(issue.labels || []),
-    ...(issue.components || []).map(item => item.name)
+    ...(issue.components || []).map((item) => item.name),
   ].filter(Boolean).join(" ");
 }
 
-// ==========================================
-// COMPONENT MATCHING
-// ==========================================
-
 function getComponentMatches(source, candidate) {
-  const sourceComponents = (source.components || [])
-    .map(item => item.name.toLowerCase());
+  const sourceComponents = normalizeNames(source.components, "name");
+  const candidateComponents = normalizeNames(candidate.components, "name");
 
-  const candidateComponents = (candidate.components || [])
-    .map(item => item.name.toLowerCase());
-
-  return sourceComponents.filter(component =>
-    candidateComponents.includes(component)
+  return sourceComponents.filter((name) =>
+    candidateComponents.includes(name)
   );
 }
-
-// ==========================================
-// LABEL MATCHING
-// ==========================================
 
 function getLabelMatches(source, candidate) {
-  const sourceLabels = (source.labels || [])
-    .map(label => label.toLowerCase());
+  const sourceLabels = normalizeNames(source.labels);
+  const candidateLabels = normalizeNames(candidate.labels);
 
-  const candidateLabels = (candidate.labels || [])
-    .map(label => label.toLowerCase());
-
-  return sourceLabels.filter(label =>
-    candidateLabels.includes(label)
+  return sourceLabels.filter((name) =>
+    candidateLabels.includes(name)
   );
 }
-
-// ==========================================
-// KEYWORD MATCHING
-// ==========================================
 
 function getKeywordMatches(source, candidate) {
   const sourceWords = tokenize(getText(source));
   const candidateWords = new Set(tokenize(getText(candidate)));
 
-  return sourceWords.filter(word => candidateWords.has(word));
+  return sourceWords.filter((word) => candidateWords.has(word));
 }
-
-// ==========================================
-// RISK SCORING
-// ==========================================
 
 function calculateImpact(source, candidate, linkedIssueKeys) {
   const componentMatches = getComponentMatches(source, candidate);
   const labelMatches = getLabelMatches(source, candidate);
   const keywordMatches = getKeywordMatches(source, candidate);
 
-  const isDirectlyLinked = linkedIssueKeys.has(candidate.key);
+  const directlyLinked = linkedIssueKeys.has(candidate.key);
 
-  let score = 0;
+  // Direct links and shared structured Jira metadata carry
+  // more weight than generic description keyword overlap.
+  const directLinkScore = directlyLinked ? 60 : 0;
+  const componentScore = Math.min(componentMatches.length * 25, 40);
+  const labelScore = Math.min(labelMatches.length * 10, 20);
+  const keywordScore = Math.min(keywordMatches.length * 2, 10);
 
-  // Direct Jira issue relationship
-  if (isDirectlyLinked) {
-    score += 50;
-  }
+  const score = Math.min(
+    directLinkScore + componentScore + labelScore + keywordScore,
+    100
+  );
 
-  // Shared components
-  score += Math.min(componentMatches.length * 25, 50);
-
-  // Shared labels
-  score += Math.min(labelMatches.length * 15, 30);
-
-  // Shared descriptive keywords
-  score += Math.min(keywordMatches.length * 3, 20);
-
-  score = Math.min(score, 100);
+  // Do not classify an issue with no evidence as LOW risk.
+  if (score === 0) return null;
 
   let riskLevel = "LOW";
 
@@ -122,56 +96,53 @@ function calculateImpact(source, candidate, linkedIssueKeys) {
 
   const reasons = [];
 
-  if (isDirectlyLinked) {
-    reasons.push("Directly linked to the source Jira issue.");
+  if (directlyLinked) {
+    reasons.push("Direct Jira issue relationship exists.");
   }
 
   if (componentMatches.length) {
-    reasons.push(
-      `Shared components: ${componentMatches.join(", ")}.`
-    );
+    reasons.push(`Shared components: ${componentMatches.join(", ")}.`);
   }
 
   if (labelMatches.length) {
-    reasons.push(
-      `Shared labels: ${labelMatches.join(", ")}.`
-    );
+    reasons.push(`Shared labels: ${labelMatches.join(", ")}.`);
   }
 
   if (keywordMatches.length) {
     reasons.push(
-      `Shared keywords: ${keywordMatches.slice(0, 8).join(", ")}.`
+      `Shared technical keywords: ${keywordMatches.slice(0, 8).join(", ")}.`
     );
   }
 
-  if (!reasons.length) {
-    reasons.push("No strong matching evidence was identified.");
-  }
-
-    return {
+  return {
     key: candidate.key,
-    summary: candidate.summary,
+    summary: candidate.summary || "Summary unavailable",
     project: candidate.project || {
       key: candidate.key?.split("-")[0] || null,
     },
-    issueType: candidate.issueType,
-    status: candidate.status,
-    priority: candidate.priority,
+    issueType: candidate.issueType || "Unknown",
+    status: candidate.status || "Unknown",
+    priority: candidate.priority || "Unassigned",
+
     score,
     riskLevel,
-    directlyLinked: isDirectlyLinked,
+    directlyLinked,
+
     evidence: {
+      directLinkScore,
+      componentScore,
+      labelScore,
+      keywordScore,
       componentMatches,
       labelMatches,
       keywordMatches: keywordMatches.slice(0, 10),
     },
+
     reasons,
+
+    retrievalStatus: candidate.retrievalStatus || "FULL",
   };
 }
-
-// ==========================================
-// MAIN ANALYSIS
-// ==========================================
 
 export function analyzeChangeImpact(collectedData) {
   if (!collectedData?.success || !collectedData.sourceIssue) {
@@ -179,27 +150,16 @@ export function analyzeChangeImpact(collectedData) {
   }
 
   const source = collectedData.sourceIssue;
-
   const linkedIssues = collectedData.linkedIssues || [];
   const projectIssues = collectedData.projectIssues || [];
 
   const linkedIssueKeys = new Set(
-    linkedIssues.map(issue => issue.key)
+    linkedIssues.map((issue) => issue.key)
   );
 
-  // Merge linked issues and project issues without duplicates.
+  // Insert project results first, then merge full linked-issue
+  // records so they do not get overwritten by partial records.
   const candidateMap = new Map();
-
-  for (const issue of linkedIssues) {
-    if (issue.key && issue.key !== source.key) {
-      candidateMap.set(issue.key, {
-        ...issue,
-        components: issue.components || [],
-        labels: issue.labels || [],
-        description: issue.description || "",
-      });
-    }
-  }
 
   for (const issue of projectIssues) {
     if (issue.key && issue.key !== source.key) {
@@ -207,28 +167,47 @@ export function analyzeChangeImpact(collectedData) {
     }
   }
 
-  // Analyze every candidate.
-  const affectedIssues = [...candidateMap.values()]
-    .map(candidate =>
-      calculateImpact(source, candidate, linkedIssueKeys)
-    )
+  for (const issue of linkedIssues) {
+    if (issue.key && issue.key !== source.key) {
+      candidateMap.set(issue.key, {
+        ...(candidateMap.get(issue.key) || {}),
+        ...issue,
+        components: issue.components?.length
+          ? issue.components
+          : candidateMap.get(issue.key)?.components || [],
+        labels: issue.labels?.length
+          ? issue.labels
+          : candidateMap.get(issue.key)?.labels || [],
+        description: issue.description ||
+          candidateMap.get(issue.key)?.description || "",
+      });
+    }
+  }
+
+  const allCandidates = [...candidateMap.values()];
+
+  const analyzedResults = allCandidates.map((candidate) =>
+    calculateImpact(source, candidate, linkedIssueKeys)
+  );
+
+  const affectedIssues = analyzedResults
+    .filter(Boolean)
     .sort((a, b) => b.score - a.score);
 
   const highRiskCount = affectedIssues.filter(
-    issue => issue.riskLevel === "HIGH"
+    (issue) => issue.riskLevel === "HIGH"
   ).length;
 
   const mediumRiskCount = affectedIssues.filter(
-    issue => issue.riskLevel === "MEDIUM"
+    (issue) => issue.riskLevel === "MEDIUM"
   ).length;
 
   const lowRiskCount = affectedIssues.filter(
-    issue => issue.riskLevel === "LOW"
+    (issue) => issue.riskLevel === "LOW"
   ).length;
 
-  // Calculate overall assessment.
   const directlyLinkedCount = affectedIssues.filter(
-    issue => issue.directlyLinked
+    (issue) => issue.directlyLinked
   ).length;
 
   let overallRisk = "LOW";
@@ -241,11 +220,18 @@ export function analyzeChangeImpact(collectedData) {
 
   const affectedComponents = [
     ...new Set(
-      affectedIssues.flatMap(issue =>
+      affectedIssues.flatMap((issue) =>
         issue.evidence.componentMatches
       )
     ),
   ];
+
+  const projectCounts = {};
+
+  for (const issue of affectedIssues) {
+    const projectKey = issue.project?.key || "UNKNOWN";
+    projectCounts[projectKey] = (projectCounts[projectKey] || 0) + 1;
+  }
 
   return {
     success: true,
@@ -257,41 +243,46 @@ export function analyzeChangeImpact(collectedData) {
       status: source.status,
       priority: source.priority,
       project: source.project,
-      components: source.components,
+      components: source.components || [],
     },
 
     assessment: {
       overallRisk,
-      totalAnalyzed: affectedIssues.length,
+      totalAnalyzed: allCandidates.length,
+      matchedCandidates: affectedIssues.length,
+      excludedWithoutEvidence: allCandidates.length - affectedIssues.length,
       highRiskCount,
       mediumRiskCount,
       lowRiskCount,
       directlyLinkedCount,
       affectedComponents,
+      projectCounts,
     },
 
     affectedIssues,
 
     methodology: {
-      type: "Deterministic evidence-based scoring",
+      type: "Deterministic evidence-based similarity scoring",
       scoring: {
-        directLink: 50,
+        directLink: 60,
         sharedComponent: 25,
-        sharedLabel: 15,
-        sharedKeyword: 3,
+        sharedLabel: 10,
+        sharedKeyword: 2,
       },
       thresholds: {
         high: "70-100",
         medium: "35-69",
-        low: "0-34",
+        low: "1-34",
+        excluded: "0",
       },
     },
 
     warnings: [
-      "Risk scores indicate evidence similarity, not confirmed causation.",
+      "Scores represent evidence similarity and relationships, not confirmed causation.",
+      "Directly linked issues are stronger evidence than keyword-only matches.",
       "Shared keywords alone do not prove that an issue will be affected.",
       "Issues outside the retrieved project issue set may not be represented.",
-      "The assessment does not replace a human change review.",
+      "The assessment does not replace human change review.",
     ],
 
     analyzedAt: new Date().toISOString(),

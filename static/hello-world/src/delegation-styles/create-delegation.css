@@ -1,0 +1,171 @@
+
+.create-delegation {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 24px;
+  margin-top: 20px;
+}
+
+.delegation-form-header,
+.delegation-form-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.delegation-form-header h2 {
+  margin: 0 0 6px;
+  color: #172b4d;
+}
+
+.delegation-form-header p {
+  color: #6b778c;
+  margin: 0;
+}
+
+.delegation-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.delegation-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.delegation-field.full-width {
+  grid-column: 1 / -1;
+}
+
+.delegation-field label {
+  font-weight: 600;
+  color: #344563;
+  font-size: 13px;
+}
+
+.delegation-field input,
+.delegation-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #dfe1e6;
+  border-radius: 7px;
+  padding: 11px 12px;
+  font: inherit;
+  font-size: 14px;
+}
+
+.delegation-field input:focus,
+.delegation-field textarea:focus {
+  outline: none;
+  border-color: #4c9aff;
+  box-shadow: 0 0 0 2px #deebff;
+}
+
+.delegation-field small {
+  color: #de350b;
+}
+
+.delegation-form-actions {
+  justify-content: flex-end;
+  margin: 24px 0 0;
+}
+
+.delegation-header-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.delegation-primary-btn,
+.delegation-secondary-btn,
+.delegation-refresh-btn {
+  border-radius: 7px;
+  padding: 11px 16px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.delegation-primary-btn {
+  background: #0052cc;
+  color: white;
+  border: none;
+}
+
+.delegation-primary-btn:hover {
+  background: #0747a6;
+}
+
+.delegation-secondary-btn,
+.delegation-refresh-btn {
+  background: white;
+  color: #344563;
+  border: 1px solid #dfe1e6;
+}
+
+.delegation-draft-confirmation {
+  background: white;
+  border: 1px solid #dfe1e6;
+  border-radius: 12px;
+  padding: 24px;
+  margin-top: 20px;
+}
+
+.delegation-draft-details {
+  background: #f4f5f7;
+  border-radius: 8px;
+  padding: 16px;
+  margin: 20px 0;
+}
+
+@media (max-width: 700px) {
+  .delegation-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .delegation-field.full-width {
+    grid-column: auto;
+  }
+
+  .delegation-header-actions {
+    flex-wrap: wrap;
+  }
+}
+.all-projects-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  margin: 10px 0 16px;
+  background: #f5f7ff;
+  border: 1px solid #dbe4ff;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.all-projects-option input {
+  width: 18px;
+  height: 18px;
+  accent-color: #4f46e5;
+  cursor: pointer;
+}
+
+.all-projects-option span {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.all-projects-option strong {
+  color: #253858;
+  font-size: 14px;
+}
+
+.all-projects-option small {
+  color: #6b778c;
+  font-size: 12px;
+}

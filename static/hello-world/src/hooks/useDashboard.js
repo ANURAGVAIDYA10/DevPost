@@ -1,13 +1,18 @@
 
 import { useEffect, useState } from "react";
 
-import { getDashboardData } from "../services/dashboardService";
+import {
+  getDashboardData,
+  getIncidentAnalytics,
+} from "../services/dashboardService";
 import { getLinkedIssues } from "../services/investigationService";
 import { runIncidentRCA } from "../services/rcaService";
 import { getIncidentTimeline } from "../services/timelineService";
 import { getSimilarIncidents } from "../services/similarIncidentsService";
 import { generateResolutionPlan } from "../services/resolutionPlannerService";
 import { generatePostmortem } from "../services/postmortemService";
+import '@fortawesome/fontawesome-free/css/all.min.css';
+
 
 export default function useDashboard() {
   // ==========================================
@@ -17,6 +22,14 @@ export default function useDashboard() {
   const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  // ==========================================
+// INCIDENT ANALYTICS STATE
+// ==========================================
+
+const [analytics, setAnalytics] = useState(null);
+const [analyticsLoading, setAnalyticsLoading] = useState(true);
+const [analyticsError, setAnalyticsError] = useState("");
 
   // ==========================================
   // INVESTIGATION STATE
@@ -68,6 +81,34 @@ export default function useDashboard() {
   const [postmortemError, setPostmortemError] = useState("");
 
   // ==========================================
+// LOAD INCIDENT ANALYTICS
+// ==========================================
+
+async function refreshAnalytics() {
+  try {
+    setAnalyticsLoading(true);
+    setAnalyticsError("");
+
+    const result = await getIncidentAnalytics();
+
+    if (!result?.success || !result?.analytics) {
+      throw new Error(
+        result?.error || "Unable to load incident analytics."
+      );
+    }
+
+    setAnalytics(result.analytics);
+  } catch (err) {
+    console.error("IncidentIQ Analytics:", err);
+    setAnalyticsError(
+      err.message || "Unable to load incident analytics."
+    );
+    setAnalytics(null);
+  } finally {
+    setAnalyticsLoading(false);
+  }
+}
+  // ==========================================
   // LOAD DASHBOARD
   // ==========================================
 
@@ -104,6 +145,7 @@ export default function useDashboard() {
     }
 
     loadDashboard();
+refreshAnalytics();
 
     return () => {
       active = false;
@@ -382,17 +424,17 @@ export default function useDashboard() {
     {
       title: "Total Issues",
       value: dashboard?.stats?.totalIssues ?? 0,
-      icon: "📋",
+      icon: <i class="fa-solid fa-ticket"></i>,
     },
     {
       title: "Critical Issues",
       value: dashboard?.stats?.criticalIssues ?? 0,
-      icon: "🚨",
+      icon: <i class="fa-solid fa-exclamation"></i>,
     },
     {
       title: "Open Issues",
       value: dashboard?.stats?.openIssues ?? 0,
-      icon: "🔵",
+      icon: <i class="fa-solid fa-book-open-reader"></i>,
     },
     {
       title: "Resolved Issues",
@@ -410,6 +452,12 @@ export default function useDashboard() {
     loading,
     error,
     stats,
+
+    // Analytics
+analytics,
+analyticsLoading,
+analyticsError,
+refreshAnalytics,
 
     investigating,
     selectedIssue,

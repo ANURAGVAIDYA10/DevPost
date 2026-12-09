@@ -1,52 +1,110 @@
 
+import { kvs } from "@forge/kvs";
+
 import {
   getIssueCount,
-  getRecentIssues,
+  getRecentIssuesForProjects,
+  getAccessibleProjects,
   getLinkedIssues,
+  getIncidentAnalytics,
 } from "../services/jiraService";
 
 import { mapLinkedIssues } from "../utils/jiraHelpers";
 
+const RESOLVED_INCIDENTS_INDEX_KEY =
+  "incidentiq:resolution-planner:resolved-incidents";
+
 export function registerDashboardResolvers(resolver) {
 
   // ==========================================
-  // GET DASHBOARD DATA
+  // GET DASHBOARD DATA - ALL ACCESSIBLE PROJECTS
   // ==========================================
 
-  resolver.define("getDashboardData", async (req) => {
+  resolver.define("getDashboardData", async () => {
     try {
-      const projectKey = req.context?.extension?.project?.key;
-
-      if (!projectKey) {
-        throw new Error(
-          "Unable to identify the current Jira project."
-        );
-      }
-
       console.log(
-        "Loading IncidentIQ data for:",
-        projectKey
+        "Loading IncidentIQ data across all accessible projects"
       );
 
-      const baseJql = `project = "${projectKey}"`;
+      const projects = await getAccessibleProjects();
+
+      const projectKeys = projects
+        .map((project) => project.key)
+        .filter((key) => /^[A-Z][A-Z0-9_]*$/.test(key));
+
+      if (projectKeys.length === 0) {
+        return {
+          success: true,
+          projectKey: "ALL",
+          projectCount: 0,
+          projects: [],
+          stats: {
+            totalIssues: 0,
+            criticalIssues: 0,
+            openIssues: 0,
+            resolvedIssues: 0,
+          },
+          recentIssues: [],
+        };
+      }
+
+      const projectList = projectKeys
+        .map((key) => `"${key}"`)
+        .join(", ");
+
+      const baseJql = `project in (${projectList})`;
+
+      // Retrieve the persistent Resolution Planner records.
+      const resolvedRecords =
+        (await kvs.get(RESOLVED_INCIDENTS_INDEX_KEY)) || [];
+
+      const accessibleResolvedIncidents = (
+        Array.isArray(resolvedRecords) ? resolvedRecords : []
+      ).filter((record) => {
+        if (
+          !record?.key ||
+          record.closedByResolutionPlanner !== true
+        ) {
+          return false;
+        }
+
+        const projectKey = record.key.split("-")[0];
+
+        return (
+          projectKeys.includes(projectKey) &&
+          record.statusCategory === "done"
+        );
+      });
+
+      // Count unique incidents only.
+      const resolvedIssueKeys = new Set(
+        accessibleResolvedIncidents.map((record) => record.key)
+      );
 
       const [
         totalIssues,
         criticalIssues,
         openIssues,
-        resolvedIssues,
         recentIssues,
       ] = await Promise.all([
         getIssueCount(baseJql),
         getIssueCount(`${baseJql} AND priority = Highest`),
         getIssueCount(`${baseJql} AND resolution IS EMPTY`),
-        getIssueCount(`${baseJql} AND resolution IS NOT EMPTY`),
-        getRecentIssues(projectKey),
+        getRecentIssuesForProjects(projectKeys),
       ]);
+
+      const resolvedIssues = resolvedIssueKeys.size;
+
+      console.log(
+        "IncidentIQ Resolution Planner resolved issue count:",
+        resolvedIssues
+      );
 
       return {
         success: true,
-        projectKey,
+        projectKey: "ALL",
+        projectCount: projects.length,
+        projects,
         stats: {
           totalIssues,
           criticalIssues,
@@ -57,14 +115,39 @@ export function registerDashboardResolvers(resolver) {
       };
 
     } catch (error) {
-      console.error(
-        "IncidentIQ dashboard error:",
-        error
-      );
+      console.error("IncidentIQ dashboard error:", error);
 
       return {
         success: false,
-        error: error.message,
+        error:
+          error.message || "Unable to load dashboard data.",
+      };
+    }
+  });
+
+
+  // ==========================================
+  // GET INCIDENT ANALYTICS
+  // ==========================================
+
+  resolver.define("getIncidentAnalytics", async () => {
+    try {
+      const projects = await getAccessibleProjects();
+
+      const analytics = await getIncidentAnalytics(projects);
+
+      return {
+        success: true,
+        analytics,
+      };
+
+    } catch (error) {
+      console.error("Incident analytics error:", error);
+
+      return {
+        success: false,
+        error:
+          error.message || "Unable to load incident analytics.",
       };
     }
   });
@@ -83,7 +166,6 @@ export function registerDashboardResolvers(resolver) {
       }
 
       const issueLinks = await getLinkedIssues(issueKey);
-
       const linkedIssues = mapLinkedIssues(issueLinks);
 
       return {
@@ -94,14 +176,12 @@ export function registerDashboardResolvers(resolver) {
       };
 
     } catch (error) {
-      console.error(
-        "Incident correlation error:",
-        error
-      );
+      console.error("Incident correlation error:", error);
 
       return {
         success: false,
-        error: error.message,
+        error:
+          error.message || "Unable to retrieve linked issues.",
       };
     }
   });

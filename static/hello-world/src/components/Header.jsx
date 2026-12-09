@@ -3,17 +3,21 @@ import React from "react";
 function Header() {
   return (
     <header className="topbar">
-      <div>
-        <h1>IncidentIQ</h1>
+      <div className="topbar-brand">
+        <div className="topbar-logo">
+          <span>E</span>
+        </div>
 
-        <p>
-          Incident Intelligence &amp; Resolution Platform
-        </p>
+        <div className="topbar-brand-copy">
+          <h1>Eazi Solutions</h1>
+          <p>INTELLIGENT OPERATIONS PLATFORM</p>
+        </div>
       </div>
 
-      <span className="status">
-        ● Development
-      </span>
+      <div className="topbar-status">
+        <span className="topbar-status-dot" />
+        <span>DEVELOPMENT</span>
+      </div>
     </header>
   );
 }

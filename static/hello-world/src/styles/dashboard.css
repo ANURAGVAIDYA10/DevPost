@@ -139,6 +139,83 @@ body {
 }
 
 /* ==========================================
+   PREMIUM ANALYTICS NAVIGATION BUTTON
+========================================== */
+
+.dashboard-nav-analytics {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  min-width: 125px;
+  height: 36px;
+  padding: 0 13px;
+
+  border: 1px solid #ddd9ff;
+  border-radius: 9px;
+
+  background: linear-gradient(135deg, #f0edff 0%, #e8eaff 100%);
+  color: #5142bd;
+
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+
+  cursor: pointer;
+  outline: none;
+
+  box-shadow: 0 2px 6px rgba(79, 70, 229, 0.07);
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+.dashboard-nav-analytics > i:first-child {
+  font-size: 13px;
+}
+
+.dashboard-nav-analytics .analytics-nav-chevron {
+  font-size: 9px;
+  margin-left: 2px;
+  transition: transform 0.25s ease;
+}
+
+.dashboard-nav-analytics:hover {
+  background: linear-gradient(135deg, #e7e3ff, #dfe4ff);
+  border-color: #aaa0f5;
+  color: #3730a3;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.14);
+  transform: translateY(-1px);
+}
+
+.dashboard-nav-analytics.active {
+  background: linear-gradient(135deg, #6554e8, #4936bd);
+  border-color: #5845d4;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.24);
+}
+
+.dashboard-nav-analytics.active:hover {
+  background: linear-gradient(135deg, #5745d5, #3e2da9);
+}
+
+.dashboard-nav-analytics.active .analytics-nav-chevron {
+  transform: rotate(180deg);
+}
+
+.dashboard-nav-analytics:focus-visible {
+  outline: 3px solid rgba(99, 102, 241, 0.2);
+  outline-offset: 3px;
+}
+
+
+/* ==========================================
    DASHBOARD MESSAGES
 ========================================== */
 

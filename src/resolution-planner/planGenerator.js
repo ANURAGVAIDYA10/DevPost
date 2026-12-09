@@ -32,8 +32,11 @@ function createAction({
 
 export function generateResolutionActions(report) {
   const actions = [];
-  const hypotheses = report?.hypotheses || [];
+  const hypotheses = Array.isArray(report?.hypotheses)
+    ? report.hypotheses
+    : [];
 
+  // 1. INVESTIGATION ACTIONS
   hypotheses.forEach((hypothesis, index) => {
     const evidence = Array.isArray(hypothesis.supportingEvidence)
       ? hypothesis.supportingEvidence
@@ -43,7 +46,6 @@ export function generateResolutionActions(report) {
       ? hypothesis.missingEvidence
       : [];
 
-    // Investigate each possible root cause.
     actions.push(
       createAction({
         id: `investigate-${index + 1}`,
@@ -60,7 +62,6 @@ export function generateResolutionActions(report) {
       })
     );
 
-    // Explicitly identify evidence gaps.
     if (missingEvidence.length > 0) {
       actions.push(
         createAction({
@@ -71,36 +72,87 @@ export function generateResolutionActions(report) {
           priority: "MEDIUM",
           expectedOutcome:
             "Collect the missing logs, metrics, records or other evidence needed for verification.",
-          evidence: [],
           sourceHypothesis: hypothesis.id || hypothesis.title || null,
         })
       );
     }
   });
 
-  // Add validation only when a hypothesis exists.
-  if (hypotheses.length > 0) {
+  // 2. REMEDIATION ACTIONS
+  hypotheses.forEach((hypothesis, index) => {
+    const remediation = hypothesis.remediation ||
+      hypothesis.recommendedFix ||
+      hypothesis.nextAction;
+
+    if (remediation) {
+      actions.push(
+        createAction({
+          id: `remediation-${index + 1}`,
+          title: `Remediate: ${hypothesis.title || "Root cause"}`,
+          description: remediation,
+          type: ACTION_TYPES.REMEDIATION,
+          priority: "HIGH",
+          expectedOutcome:
+            "Apply an approved corrective action to address the identified root cause.",
+          evidence: Array.isArray(hypothesis.supportingEvidence)
+            ? hypothesis.supportingEvidence
+            : [],
+          sourceHypothesis: hypothesis.id || hypothesis.title || null,
+        })
+      );
+    }
+  });
+
+  // Fallback when RCA does not provide remediation recommendations.
+  if (hypotheses.length === 0) {
     actions.push(
       createAction({
-        id: "validate-recovery",
-        title: "Validate incident recovery",
+        id: "investigate-root-cause",
+        title: "Investigate the incident root cause",
         description:
-          "After an approved corrective action, verify service health and test the affected functionality.",
-        type: ACTION_TYPES.VALIDATION,
+          "Review incident logs, monitoring data, affected components and recent changes to identify the root cause.",
+        type: ACTION_TYPES.INVESTIGATION,
         priority: "HIGH",
         expectedOutcome:
-          "Confirm that the affected service is operating as expected.",
+          "Identify and verify the actual root cause before applying a fix.",
+      })
+    );
+
+    actions.push(
+      createAction({
+        id: "remediation-pending-analysis",
+        title: "Prepare corrective action",
+        description:
+          "After identifying the root cause, define and obtain approval for the appropriate corrective action.",
+        type: ACTION_TYPES.REMEDIATION,
+        priority: "HIGH",
+        expectedOutcome:
+          "Prepare an approved corrective action based on verified findings.",
       })
     );
   }
 
-  // Always include documentation.
+  // 3. VALIDATION ACTION
+  actions.push(
+    createAction({
+      id: "validate-recovery",
+      title: "Validate incident recovery",
+      description:
+        "After corrective actions, verify service health, review monitoring metrics and test the affected functionality.",
+      type: ACTION_TYPES.VALIDATION,
+      priority: "HIGH",
+      expectedOutcome:
+        "Confirm that the affected service is operating normally and the incident symptoms are resolved.",
+    })
+  );
+
+  // 4. DOCUMENTATION ACTION
   actions.push(
     createAction({
       id: "document-resolution",
       title: "Document investigation and resolution",
       description:
-        "Record the confirmed root cause, evidence reviewed, actions taken and validation results.",
+        "Record the confirmed root cause, evidence reviewed, corrective actions taken and validation results.",
       type: ACTION_TYPES.DOCUMENTATION,
       priority: "MEDIUM",
       expectedOutcome:
