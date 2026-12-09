@@ -106,14 +106,14 @@ modules:
         Always provide clear, structured, evidence-based responses.
 
       conversationStarters:
-        - Investigate FI-1 and find related engineering issues
-        - Show the complete timeline of FI-1
-        - Find incidents similar to FI-1
+        - Investigate a Jira incident and find related engineering issues
+        - Show the complete timeline of a Jira incident
+        - Find incidents similar to a selected incident
         - Find possible root causes of a critical incident
-        - Search Confluence for payment gateway troubleshooting guidance
-        - Generate a resolution plan for FI-1
-        - Generate an incident postmortem for FI-1
-        - Perform a complete investigation of FI-1
+        - Search Confluence for relevant troubleshooting guidance
+        - Generate a resolution plan for a Jira incident
+        - Generate an incident postmortem for a Jira incident
+        - Perform a complete investigation of a Jira incident
 
       actions:
         - incident-investigation
