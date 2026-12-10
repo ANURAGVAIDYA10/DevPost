@@ -1,5 +1,5 @@
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import PostmortemSection from "./PostmortemSection";
 import "./postmortem.css";
 
@@ -34,9 +34,7 @@ function EvidenceList({
   return (
     <ul className="postmortem-evidence-list">
       {items.map((item, index) => (
-        <li key={index}>
-          {displayValue(item)}
-        </li>
+        <li key={index}>{displayValue(item)}</li>
       ))}
     </ul>
   );
@@ -186,7 +184,9 @@ function ResolutionActions({ resolution = {} }) {
           {completedActions.map((action, index) => (
             <div className="postmortem-item" key={index}>
               <strong>{displayValue(action.title)}</strong>
+
               <p>{displayValue(action.description, "")}</p>
+
               <small>
                 <span className="postmortem-completed">
                   Completed
@@ -204,6 +204,7 @@ function ResolutionActions({ resolution = {} }) {
           {pendingActions.map((action, index) => (
             <div className="postmortem-item" key={index}>
               <strong>{displayValue(action.title)}</strong>
+
               <p>
                 Status: {displayValue(action.status)}
               </p>
@@ -257,7 +258,37 @@ export default function Postmortem({
   loading,
   error,
   onGenerate,
+  onComplete,
 }) {
+  const [reviewed, setReviewed] = useState(false);
+
+  const issueKey = selectedIssue?.key || selectedIssue?.issueKey;
+  const data = report?.report;
+  const hasReport = Boolean(data);
+
+  // Reset review state when the incident or report changes.
+  useEffect(() => {
+    setReviewed(false);
+  }, [issueKey, report]);
+
+  // ==========================================
+  // MARK POSTMORTEM AS REVIEWED
+  // ==========================================
+
+  function handleMarkReviewed() {
+    if (!issueKey || !hasReport || reviewed) {
+      return;
+    }
+
+    setReviewed(true);
+
+    onComplete?.({
+      issueKey,
+      completed: true,
+      reviewed: true,
+    });
+  }
+
   if (!selectedIssue) {
     return (
       <div className="postmortem panel">
@@ -267,51 +298,43 @@ export default function Postmortem({
     );
   }
 
-  const data = report?.report;
-
-  const hasReport = Boolean(data);
-
   return (
     <div className="postmortem panel">
 
       {/* HEADER */}
 
-     
-<div className="postmortem-header">
-  <div>
-    <h2>Incident Postmortem</h2>
+      <div className="postmortem-header">
+        <div>
+          <h2>Incident Postmortem</h2>
 
-    <p>
-      Generate an evidence-based incident review.
-    </p>
-  </div>
+          <p>
+            Generate an evidence-based incident review.
+          </p>
+        </div>
 
-  <div className="postmortem-header-actions">
+        <div className="postmortem-header-actions">
+          <button
+            className="postmortem-generate-btn"
+            onClick={onGenerate}
+            disabled={loading}
+          >
+            {loading
+              ? "Generating..."
+              : hasReport
+                ? "Regenerate Report"
+                : "Generate Postmortem"}
+          </button>
 
-    <button
-      className="postmortem-generate-btn"
-      onClick={onGenerate}
-      disabled={loading}
-    >
-      {loading
-        ? "Generating..."
-        : hasReport
-          ? "Regenerate Report"
-          : "Generate Postmortem"}
-    </button>
-
-    {hasReport && (
-      <button
-        className="postmortem-export-btn"
-        onClick={() => window.print()}
-      >
-        <span>↓</span> Export PDF
-      </button>
-    )}
-
-  </div>
-</div>
-
+          {hasReport && (
+            <button
+              className="postmortem-export-btn"
+              onClick={() => window.print()}
+            >
+              <span>↓</span> Export PDF
+            </button>
+          )}
+        </div>
+      </div>
 
       {/* ERROR */}
 
@@ -458,13 +481,37 @@ export default function Postmortem({
 
             <small>
               Timeline Events:{" "}
-              {displayValue(data.metadata?.timelineEventCount, "0")}
+              {displayValue(
+                data.metadata?.timelineEventCount,
+                "0"
+              )}
             </small>
 
             <small>
               Knowledge Documents:{" "}
-              {displayValue(data.metadata?.evidenceDocumentCount, "0")}
+              {displayValue(
+                data.metadata?.evidenceDocumentCount,
+                "0"
+              )}
             </small>
+          </div>
+
+          {/* REVIEW CONFIRMATION */}
+
+          <div className="postmortem-review-actions">
+            {reviewed ? (
+              <span className="postmortem-reviewed">
+                ✓ Postmortem Reviewed
+              </span>
+            ) : (
+              <button
+                type="button"
+                className="postmortem-review-btn"
+                onClick={handleMarkReviewed}
+              >
+                Mark as Reviewed
+              </button>
+            )}
           </div>
         </>
       )}

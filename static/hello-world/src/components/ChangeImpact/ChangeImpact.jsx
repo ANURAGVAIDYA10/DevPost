@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { runChangeImpactAnalysis } from "../../services/changeImpactService";
 
 // ==========================================
@@ -54,11 +54,24 @@ function ProjectCard({ projectKey, count }) {
 // MAIN COMPONENT
 // ==========================================
 
-function ChangeImpact() {
+function ChangeImpact({ selectedIssue, onComplete }) {
   const [issueKey, setIssueKey] = useState("");
   const [report, setReport] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+
+  const selectedIssueKey =
+    selectedIssue?.key || selectedIssue?.issueKey || "";
+
+  // ==========================================
+  // SYNC SELECTED INCIDENT
+  // ==========================================
+
+  useEffect(() => {
+    setIssueKey(selectedIssueKey);
+    setReport(null);
+    setError("");
+  }, [selectedIssueKey]);
 
   // ==========================================
   // RUN ANALYSIS
@@ -67,8 +80,10 @@ function ChangeImpact() {
   const handleAnalyze = async (event) => {
     event.preventDefault();
 
-    if (!issueKey.trim()) {
-      setError("Enter a Jira issue key.");
+    const targetIssueKey = issueKey.trim();
+
+    if (!targetIssueKey) {
+      setError("Select an incident before running impact analysis.");
       return;
     }
 
@@ -77,13 +92,20 @@ function ChangeImpact() {
       setError("");
       setReport(null);
 
-      const response = await runChangeImpactAnalysis(issueKey);
+      const response = await runChangeImpactAnalysis(targetIssueKey);
 
       if (!response?.success || !response?.report) {
         throw new Error("The analysis returned an invalid response.");
       }
 
       setReport(response.report);
+
+      // Notify the sequential workflow controller.
+      onComplete?.({
+        issueKey: targetIssueKey,
+        report: response.report,
+        completed: true,
+      });
 
     } catch (err) {
       console.error("Change impact analysis failed:", err);
@@ -139,10 +161,15 @@ function ChangeImpact() {
           <input
             id="impact-issue-key"
             type="text"
-            placeholder="Example: FP-1 or FI-1"
+            placeholder={
+              selectedIssueKey
+                ? "Selected incident"
+                : "Example: FP-1 or FI-1"
+            }
             value={issueKey}
+            readOnly={Boolean(selectedIssueKey)}
             onChange={(event) => setIssueKey(event.target.value)}
-            disabled={loading}
+            disabled={loading || Boolean(selectedIssueKey)}
           />
 
           <button
@@ -154,7 +181,9 @@ function ChangeImpact() {
         </div>
 
         <small>
-          Supports Change Requests and other Jira issue types.
+          {selectedIssueKey
+            ? `Analyzing selected incident: ${selectedIssueKey}`
+            : "Supports Change Requests and other Jira issue types."}
         </small>
       </form>
 
@@ -169,7 +198,7 @@ function ChangeImpact() {
       {/* ERROR */}
 
       {error && (
-        <div className="impact-error">
+        <div className="impact-error" role="alert">
           {error}
         </div>
       )}
@@ -239,7 +268,6 @@ function ChangeImpact() {
 
             {projectEntries.length > 0 ? (
               <div className="impact-project-grid">
-
                 {projectEntries.map(([projectKey, count]) => (
                   <ProjectCard
                     key={projectKey}
@@ -247,7 +275,6 @@ function ChangeImpact() {
                     count={count}
                   />
                 ))}
-
               </div>
             ) : (
               <p>
@@ -264,13 +291,11 @@ function ChangeImpact() {
 
             {assessment?.affectedComponents?.length > 0 ? (
               <div className="impact-tags">
-
                 {assessment.affectedComponents.map((component) => (
                   <span key={component}>
                     {component}
                   </span>
                 ))}
-
               </div>
             ) : (
               <p>No shared components identified.</p>
@@ -291,7 +316,6 @@ function ChangeImpact() {
 
             {affectedIssues.length > 0 ? (
               <div className="impact-table-wrapper">
-
                 <table className="impact-table">
 
                   <thead>
@@ -306,10 +330,8 @@ function ChangeImpact() {
                   </thead>
 
                   <tbody>
-
                     {affectedIssues.map((issue) => (
                       <tr key={issue.key}>
-
                         <td>
                           <strong>{issue.key}</strong>
                           <small>{issue.summary}</small>
@@ -324,22 +346,17 @@ function ChangeImpact() {
                         </td>
 
                         <td>{issue.issueType}</td>
-
                         <td>{issue.status}</td>
-
                         <td>{issue.score}/100</td>
 
                         <td>
                           <RiskBadge risk={issue.riskLevel} />
                         </td>
-
                       </tr>
                     ))}
-
                   </tbody>
 
                 </table>
-
               </div>
             ) : (
               <p>
@@ -352,11 +369,9 @@ function ChangeImpact() {
           {/* EVIDENCE AND REASONING */}
 
           <section className="impact-evidence">
-
             <h4>Evidence and Reasoning</h4>
 
             {affectedIssues.map((issue) => (
-
               <div
                 className="impact-evidence-card"
                 key={issue.key}
@@ -400,12 +415,9 @@ function ChangeImpact() {
                 )}
 
               </div>
-
             ))}
 
           </section>
-
-         
 
         </div>
       )}

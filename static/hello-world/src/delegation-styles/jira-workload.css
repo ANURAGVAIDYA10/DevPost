@@ -172,3 +172,69 @@
   align-items: center;
   gap: 5px;
 }
+/* Jira Workload Pagination */
+
+.dc-pagination {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 16px 4px 2px;
+  border-top: 1px solid #e8eaf2;
+  margin-top: 12px;
+}
+
+.dc-pagination-info {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.dc-pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dc-page-button {
+  padding: 8px 13px;
+  border: 1px solid #dce2ef;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #34466b;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.dc-page-button:hover:not(:disabled) {
+  background: #eef2ff;
+  border-color: #647ce5;
+  color: #465ed0;
+  transform: translateY(-1px);
+}
+
+.dc-page-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.dc-page-indicator {
+  color: #334155;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+@media (max-width: 550px) {
+  .dc-pagination {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .dc-pagination-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+}

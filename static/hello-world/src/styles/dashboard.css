@@ -466,3 +466,520 @@ body {
     padding: 14px;
   }
 }
+
+/* ==========================================
+   INCIDENT WORKFLOW
+========================================== */
+
+.incident-workflow {
+  margin: 28px 0 40px;
+  padding: 28px;
+  border: 1px solid #e7e5f4;
+  border-radius: 18px;
+  background: #ffffff;
+  box-shadow: 0 8px 30px rgba(30, 25, 70, 0.05);
+}
+
+.workflow-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 22px;
+}
+
+.workflow-eyebrow {
+  color: #7655e8;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.workflow-header h2 {
+  margin: 8px 0;
+  color: #19152d;
+  font-size: 23px;
+}
+
+.workflow-header p {
+  margin: 0;
+  color: #77738a;
+  font-size: 14px;
+}
+
+.workflow-progress-summary {
+  min-width: 110px;
+  text-align: right;
+}
+
+.workflow-progress-summary strong {
+  display: block;
+  color: #6846df;
+  font-size: 25px;
+}
+
+.workflow-progress-summary span {
+  color: #888398;
+  font-size: 12px;
+}
+
+.workflow-progress-track {
+  width: 100%;
+  height: 7px;
+  overflow: hidden;
+  margin-bottom: 25px;
+  border-radius: 20px;
+  background: #eeecf6;
+}
+
+.workflow-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #7755e9, #a28aff);
+  transition: width 0.3s ease;
+}
+
+.workflow-step-navigation {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+.workflow-step-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px 10px;
+  border: 1px solid #e8e6f0;
+  border-radius: 10px;
+  background: #faf9fd;
+  color: #77738a;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s ease;
+}
+
+.workflow-step-button.active {
+  border-color: #7655e8;
+  background: #f3efff;
+  color: #6745d8;
+}
+
+.workflow-step-button.completed {
+  border-color: #b9e6cb;
+  background: #f0faf4;
+  color: #16834a;
+}
+
+.workflow-step-button.locked {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.workflow-step-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 28px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #eeecf5;
+  color: #68637b;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.workflow-step-button.active .workflow-step-number {
+  background: #7655e8;
+  color: #ffffff;
+}
+
+.workflow-step-button.completed .workflow-step-number {
+  background: #16834a;
+  color: #ffffff;
+}
+
+.workflow-step-title {
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workflow-current-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 18px 20px;
+  border: 1px solid #ece9f6;
+  border-radius: 12px;
+  background: #faf9fe;
+}
+
+.workflow-current-step > div > span {
+  color: #7655e8;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.workflow-current-step h3 {
+  margin: 6px 0;
+  color: #201b35;
+  font-size: 19px;
+}
+
+.workflow-current-step p {
+  margin: 0;
+  color: #77738a;
+  font-size: 13px;
+}
+
+.workflow-completed-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 12px;
+  border-radius: 20px;
+  background: #e8f7ee;
+  color: #16834a;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.workflow-selected-issue {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  border: 1px solid #e8e5f2;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #77738a;
+  font-size: 12px;
+}
+
+.workflow-selected-issue strong {
+  color: #6846df;
+  font-size: 13px;
+}
+
+.workflow-selected-issue > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workflow-content {
+  min-height: 180px;
+}
+
+.workflow-investigation-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+
+.workflow-investigation-grid > * {
+  min-width: 0;
+}
+
+.workflow-step-content > .panel {
+  width: 100%;
+}
+
+.workflow-hint {
+  margin-top: 16px;
+  padding: 12px 15px;
+  border-radius: 8px;
+  background: #f5f2ff;
+  color: #6745d8;
+  font-size: 13px;
+}
+
+.workflow-navigation-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid #eeecf4;
+}
+
+.workflow-previous-button,
+.workflow-next-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 130px;
+  padding: 12px 19px;
+  border: none;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.workflow-previous-button {
+  border: 1px solid #e4e1ee;
+  background: #ffffff;
+  color: #5e5872;
+}
+
+.workflow-next-button {
+  background: #704ce5;
+  color: #ffffff;
+}
+
+.workflow-previous-button:disabled,
+.workflow-next-button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.workflow-next-button:not(:disabled):hover {
+  background: #5938cf;
+  transform: translateY(-1px);
+}
+
+.workflow-navigation-status {
+  color: #817c91;
+  font-size: 12px;
+  text-align: center;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 900px) {
+  .workflow-step-navigation {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .workflow-investigation-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .incident-workflow {
+    padding: 16px;
+  }
+
+  .workflow-header {
+    align-items: flex-start;
+  }
+
+  .workflow-header h2 {
+    font-size: 19px;
+  }
+
+  .workflow-step-navigation {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .workflow-current-step {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .workflow-navigation-actions {
+    flex-wrap: wrap;
+  }
+
+  .workflow-navigation-status {
+    order: 3;
+    width: 100%;
+  }
+
+  .workflow-previous-button,
+  .workflow-next-button {
+    flex: 1;
+  }
+}
+
+/* ==========================================
+   WORKFLOW DONE BUTTON
+========================================== */
+
+.workflow-done-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-width: 130px;
+  padding: 12px 22px;
+  border: none;
+  border-radius: 9px;
+  background: #16834a;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.workflow-done-button:hover:not(:disabled) {
+  background: #116b3b;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(22, 131, 74, 0.2);
+}
+
+.workflow-done-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ==========================================
+   PRIORITY BADGES
+========================================== */
+
+.issue-priority-badge,
+.issue-status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.badge-dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Highest / Blocker / Critical */
+
+.priority-highest {
+  background: #ffebe6;
+  color: #bf2600;
+}
+
+/* High / Major */
+
+.priority-high {
+  background: #fff0e5;
+  color: #c25100;
+}
+
+/* Medium */
+
+.priority-medium {
+  background: #fff7d6;
+  color: #946f00;
+}
+
+/* Low / Minor */
+
+.priority-low {
+  background: #e3fcef;
+  color: #216e4e;
+}
+
+/* Lowest */
+
+.priority-lowest {
+  background: #e6f4ff;
+  color: #0055a4;
+}
+
+/* Unspecified / Other */
+
+.priority-default {
+  background: #f1f0f5;
+  color: #625d75;
+}
+
+/* ==========================================
+   STATUS BADGES
+========================================== */
+
+/* Done / Closed / Resolved */
+
+.status-done {
+  background: #e3fcef;
+  color: #216e4e;
+}
+
+/* In Progress / Active / In Review */
+
+.status-in-progress {
+  background: #e6f0ff;
+  color: #0747a6;
+}
+
+/* To Do / Open / New */
+
+.status-todo {
+  background: #f1f0f5;
+  color: #625d75;
+}
+
+/* Backlog / Pending */
+
+.status-backlog {
+  background: #eaf0f6;
+  color: #42526e;
+}
+
+/* Blocked / On Hold */
+
+.status-blocked {
+  background: #ffebe6;
+  color: #bf2600;
+}
+
+/* Other statuses */
+
+.status-default {
+  background: #f1f0f5;
+  color: #625d75;
+}
+
+/* ==========================================
+   RECENT ISSUES TABLE REFINEMENTS
+========================================== */
+
+.recent-issues-table td {
+  vertical-align: middle;
+}
+
+.recent-issues-table th {
+  white-space: nowrap;
+}
+
+.issue-key-cell {
+  color: #6846df;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.issue-summary-cell {
+  color: #344054;
+  font-weight: 500;
+}
+
+.issue-assignee-cell {
+  color: #667085;
+}
+

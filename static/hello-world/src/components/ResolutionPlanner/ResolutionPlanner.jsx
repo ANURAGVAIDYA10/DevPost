@@ -41,6 +41,7 @@ function ResolutionPlanner({
   plan,
   loading,
   error,
+  onComplete,
 }) {
   const [savedPlan, setSavedPlan] = useState(null);
   const [actions, setActions] = useState([]);
@@ -517,6 +518,36 @@ function ResolutionPlanner({
   const allActionsCompleted =
     actions.length > 0 &&
     completedActionCount === actions.length;
+    // ==========================================
+// NOTIFY WORKFLOW WHEN RESOLUTION IS COMPLETE
+// ==========================================
+
+useEffect(() => {
+  if (
+    !issueKey ||
+    !hasPlan ||
+    !allActionsCompleted ||
+    isSavingAnyAction
+  ) {
+    return;
+  }
+
+  onComplete?.({
+    issueKey,
+    completed: true,
+    completedActions: completedActionCount,
+    totalActions: actions.length,
+  });
+
+}, [
+  issueKey,
+  hasPlan,
+  allActionsCompleted,
+  isSavingAnyAction,
+  completedActionCount,
+  actions.length,
+  onComplete,
+]);
 
   const incidentResolved =
     Boolean(closureResult?.closed) ||

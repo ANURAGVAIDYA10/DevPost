@@ -20,8 +20,6 @@ const STOP_WORDS = new Set([
   "current", "actual", "information", "details"
 ]);
 
-// Technical synonyms are grouped into concepts.
-// A match on a synonym counts as evidence for its concept.
 const CONCEPT_GROUPS = {
   database: [
     "database", "databases", "db", "sql",
@@ -29,7 +27,7 @@ const CONCEPT_GROUPS = {
   ],
   connectivity: [
     "connectivity", "connection", "connections",
-    "connect", "connected", "connectivity"
+    "connect", "connected"
   ],
   pool: [
     "pool", "pooling", "exhaustion",
@@ -69,6 +67,104 @@ for (const [concept, terms] of Object.entries(CONCEPT_GROUPS)) {
   }
 }
 
+// ==========================================
+// CONFLUENCE URL HANDLING
+// ==========================================
+
+function cleanUrl(value) {
+  if (!value || typeof value !== "string") {
+    return null;
+  }
+
+  try {
+    const parsed = new URL(value.trim());
+
+    if (!["https:", "http:"].includes(parsed.protocol)) {
+      return null;
+    }
+
+    return parsed.toString();
+  } catch {
+    return null;
+  }
+}
+
+function buildConfluencePageUrl(page, searchResult, siteBaseUrl) {
+  const links = [
+    page?._links,
+    searchResult?._links,
+    searchResult?.content?._links
+  ];
+
+  // Prefer the canonical Confluence web UI link.
+  const webui = links
+    .map((item) => item?.webui)
+    .find(Boolean);
+
+  const base =
+    links.map((item) => item?.base).find(Boolean) ||
+    siteBaseUrl;
+
+  // Some Confluence responses provide an absolute URL.
+  const absoluteWebui = cleanUrl(webui);
+
+  if (absoluteWebui) {
+    return absoluteWebui;
+  }
+
+  // Combine the Confluence site base with its relative web UI path.
+  if (base && webui) {
+    const absoluteBase = cleanUrl(base);
+
+    if (absoluteBase) {
+      const normalizedBase = absoluteBase.replace(/\/+$/, "");
+      const normalizedPath = webui.startsWith("/")
+        ? webui
+        : `/${webui}`;
+
+      // Avoid adding /wiki twice.
+      const basePath = new URL(normalizedBase).pathname.replace(/\/+$/, "");
+
+      const finalUrl =
+        basePath && normalizedPath.startsWith(`${basePath}/`)
+          ? new URL(normalizedPath, new URL(normalizedBase).origin).toString()
+          : `${normalizedBase}${normalizedPath}`;
+
+      return cleanUrl(finalUrl);
+    }
+  }
+
+  // Fallback: use result.url only if it is a valid absolute URL.
+  const absoluteResultUrl = cleanUrl(searchResult?.url);
+
+  if (absoluteResultUrl) {
+    return absoluteResultUrl;
+  }
+
+  // Last fallback: resolve a relative result URL against the site base.
+  if (base && searchResult?.url) {
+    const absoluteBase = cleanUrl(base);
+
+    if (absoluteBase) {
+      try {
+        return new URL(searchResult.url, absoluteBase).toString();
+      } catch {
+        return null;
+      }
+    }
+  }
+
+  console.warn(
+    `No valid Confluence browser URL found for page ${page?.id || searchResult?.content?.id}`
+  );
+
+  return null;
+}
+
+// ==========================================
+// TEXT PROCESSING
+// ==========================================
+
 function tokenize(value) {
   return String(value || "")
     .toLowerCase()
@@ -84,16 +180,6 @@ function tokenize(value) {
 
 function getSearchTerms(searchTerm) {
   return [...new Set(tokenize(searchTerm))].slice(0, 12);
-}
-
-function getConcepts(terms) {
-  return [
-    ...new Set(
-      terms.map((term) =>
-        TERM_TO_CONCEPT.get(term) || term
-      )
-    )
-  ];
 }
 
 function getMatchedConcepts(documentTokens, searchTerms) {
@@ -127,6 +213,10 @@ function getMatchedConcepts(documentTokens, searchTerms) {
   };
 }
 
+// ==========================================
+// DOCUMENT SCORING
+// ==========================================
+
 function scoreDocument(title, content, searchTerms) {
   const titleTokens = tokenize(title);
   const contentTokens = tokenize(content);
@@ -141,8 +231,6 @@ function scoreDocument(title, content, searchTerms) {
     searchTerms
   );
 
-  // A concept already matched in the title is not
-  // counted again as a separate content concept.
   const allMatchedConcepts = [
     ...new Set([
       ...titleMatches.matchedConcepts,
@@ -207,10 +295,16 @@ function scoreDocument(title, content, searchTerms) {
 }
 
 function escapeCqlValue(value) {
-  return String(value).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+  return String(value)
+    .replace(/\\/g, "\\\\")
+    .replace(/"/g, '\\"');
 }
 
-async function retrievePage(result, searchTerms) {
+// ==========================================
+// RETRIEVE CONFLUENCE PAGE
+// ==========================================
+
+async function retrievePage(result, searchTerms, siteBaseUrl) {
   const contentId = result.content?.id;
 
   if (!contentId) {
@@ -246,11 +340,18 @@ async function retrievePage(result, searchTerms) {
       searchTerms
     );
 
+    // Build a valid browser URL using Confluence web UI links.
+    const pageUrl = buildConfluencePageUrl(
+      page,
+      result,
+      siteBaseUrl
+    );
+
     return {
       id: page.id,
       title: page.title,
       spaceKey: SPACE_KEY,
-      url: result.url || null,
+      url: pageUrl,
       content,
 
       relevanceScore: relevance.score,
@@ -266,9 +367,14 @@ async function retrievePage(result, searchTerms) {
       `Confluence page retrieval failed for ${contentId}:`,
       error.message
     );
+
     return null;
   }
 }
+
+// ==========================================
+// SEARCH CONFLUENCE PAGES
+// ==========================================
 
 export async function searchConfluencePages(searchTerm) {
   const searchTerms = getSearchTerms(searchTerm);
@@ -312,9 +418,12 @@ export async function searchConfluencePages(searchTerm) {
   const searchData = await searchResponse.json();
   const results = searchData.results || [];
 
+  // The search response may contain the canonical Confluence base URL.
+  const siteBaseUrl = searchData._links?.base || null;
+
   const retrievedPages = await Promise.all(
     results.map((result) =>
-      retrievePage(result, searchTerms)
+      retrievePage(result, searchTerms, siteBaseUrl)
     )
   );
 
@@ -337,7 +446,7 @@ export async function searchConfluencePages(searchTerm) {
   const rankedDocuments = [...uniquePages.values()]
     .sort((a, b) => b.relevanceScore - a.relevanceScore);
 
-  // Only strong evidence enters the primary knowledge section.
+  // Strongly relevant documents.
   const documents = rankedDocuments
     .filter((document) => document.isStrongMatch)
     .slice(0, MAX_PRIMARY_DOCUMENTS);

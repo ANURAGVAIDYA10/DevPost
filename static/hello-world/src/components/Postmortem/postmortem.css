@@ -421,3 +421,29 @@
     -webkit-print-color-adjust: exact;
   }
 }
+.postmortem-review-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.postmortem-review-btn {
+  padding: 11px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #6d4aff;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.postmortem-review-btn:hover {
+  background: #5938df;
+}
+
+.postmortem-reviewed {
+  color: #15803d;
+  font-weight: 600;
+}

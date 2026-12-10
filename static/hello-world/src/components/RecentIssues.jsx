@@ -3,6 +3,59 @@ import React, { useEffect, useMemo, useState } from "react";
 
 const PAGE_SIZE = 5;
 
+function getPriorityClass(priority) {
+  const value = String(priority || "").toLowerCase().trim();
+
+  const priorityMap = {
+    highest: "priority-highest",
+    blocker: "priority-highest",
+    critical: "priority-highest",
+    high: "priority-high",
+    major: "priority-high",
+    medium: "priority-medium",
+    moderate: "priority-medium",
+    low: "priority-low",
+    minor: "priority-low",
+    lowest: "priority-lowest",
+  };
+
+  return priorityMap[value] || "priority-default";
+}
+
+function getStatusClass(status) {
+  const value = String(status || "").toLowerCase().trim();
+
+  if (
+    ["done", "closed", "resolved", "complete", "completed"].includes(value)
+  ) {
+    return "status-done";
+  }
+
+  if (
+    ["in progress", "in review", "under review", "active"].includes(value)
+  ) {
+    return "status-in-progress";
+  }
+
+  if (
+    ["to do", "open", "new", "reopened"].includes(value)
+  ) {
+    return "status-todo";
+  }
+
+  if (
+    ["backlog", "selected for development", "pending"].includes(value)
+  ) {
+    return "status-backlog";
+  }
+
+  if (["blocked", "on hold"].includes(value)) {
+    return "status-blocked";
+  }
+
+  return "status-default";
+}
+
 function RecentIssues({
   issues = [],
   loading,
@@ -15,12 +68,10 @@ function RecentIssues({
   const totalIssues = issues.length;
   const totalPages = Math.ceil(totalIssues / PAGE_SIZE);
 
-  // Reset pagination when the issue list changes.
   useEffect(() => {
     setCurrentPage(1);
   }, [issues]);
 
-  // Keep the current page valid if issues are removed.
   useEffect(() => {
     if (totalPages > 0 && currentPage > totalPages) {
       setCurrentPage(totalPages);
@@ -36,10 +87,7 @@ function RecentIssues({
   const startItem =
     totalIssues === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
 
-  const endItem = Math.min(
-    currentPage * PAGE_SIZE,
-    totalIssues
-  );
+  const endItem = Math.min(currentPage * PAGE_SIZE, totalIssues);
 
   const goToPage = (page) => {
     if (page >= 1 && page <= totalPages) {
@@ -49,9 +97,13 @@ function RecentIssues({
 
   return (
     <div className="panel recent-issues-panel">
+
+      {/* HEADER */}
+
       <div className="recent-issues-header">
         <div>
           <h3>Recent Issues</h3>
+
           <p>
             {loading
               ? "Loading issues..."
@@ -66,10 +118,12 @@ function RecentIssues({
         )}
       </div>
 
+      {/* TABLE */}
+
       {totalIssues > 0 ? (
         <>
           <div className="table-wrapper">
-            <table>
+            <table className="recent-issues-table">
               <thead>
                 <tr>
                   <th>Key</th>
@@ -84,15 +138,45 @@ function RecentIssues({
               <tbody>
                 {currentIssues.map((issue) => (
                   <tr key={issue.id || issue.key}>
-                    <td>{issue.key}</td>
+                    <td className="issue-key-cell">
+                      {issue.key}
+                    </td>
 
-                    <td>{issue.summary}</td>
+                    <td className="issue-summary-cell">
+                      {issue.summary}
+                    </td>
 
-                    <td>{issue.priority}</td>
+                    {/* PRIORITY BADGE */}
 
-                    <td>{issue.status}</td>
+                    <td>
+                      <span
+                        className={`issue-priority-badge ${getPriorityClass(
+                          issue.priority
+                        )}`}
+                      >
+                        <span className="badge-dot" />
+                        {issue.priority || "Unspecified"}
+                      </span>
+                    </td>
 
-                    <td>{issue.assignee}</td>
+                    {/* STATUS BADGE */}
+
+                    <td>
+                      <span
+                        className={`issue-status-badge ${getStatusClass(
+                          issue.status
+                        )}`}
+                      >
+                        <span className="badge-dot" />
+                        {issue.status || "Unknown"}
+                      </span>
+                    </td>
+
+                    <td className="issue-assignee-cell">
+                      {issue.assignee || "Unassigned"}
+                    </td>
+
+                    {/* ACTION */}
 
                     <td>
                       <button
@@ -112,14 +196,17 @@ function RecentIssues({
             </table>
           </div>
 
-          {/* Pagination */}
+          {/* PAGINATION */}
+
           {totalPages > 1 && (
             <div className="recent-issues-pagination">
+
               <div className="pagination-info">
                 Page {currentPage} of {totalPages}
               </div>
 
               <div className="pagination-controls">
+
                 <button
                   type="button"
                   className="pagination-arrow"
@@ -160,6 +247,7 @@ function RecentIssues({
                   Next
                   <i className="fa-solid fa-chevron-right" />
                 </button>
+
               </div>
             </div>
           )}
@@ -172,6 +260,14 @@ function RecentIssues({
           </div>
         )
       )}
+
+      {loading && totalIssues === 0 && (
+        <div className="recent-issues-empty">
+          <span className="loading-indicator" />
+          <p>Loading recent issues...</p>
+        </div>
+      )}
+
     </div>
   );
 }

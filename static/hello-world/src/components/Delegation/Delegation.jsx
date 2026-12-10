@@ -17,6 +17,8 @@ function Delegation() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [workload, setWorkload] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+const pageSize = 5;
 
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -31,6 +33,7 @@ function Delegation() {
     try {
       setLoading(true);
       setError("");
+      setCurrentPage(1);
 
       const data = await getMyDelegationWorkload();
       setWorkload(data);
@@ -60,7 +63,16 @@ function Delegation() {
     }
   }
 
-  const issues = workload?.issues || [];
+ const issues = workload?.issues || [];
+
+const totalPages = Math.ceil(issues.length / pageSize);
+
+const startIndex = (currentPage - 1) * pageSize;
+
+const paginatedIssues = issues.slice(
+  startIndex,
+  startIndex + pageSize
+);
 
   const highPriority = issues.filter((issue) =>
     ["Highest", "High", "Critical", "Blocker"].includes(issue.priority)
@@ -502,7 +514,7 @@ function Delegation() {
                 </thead>
 
                 <tbody>
-  {issues.map((issue) => (
+ {paginatedIssues.map((issue) => (
     <tr key={issue.id}>
       <td>
   <button
@@ -560,7 +572,47 @@ function Delegation() {
 </tbody>
               </table>
             </div>
+            
           )}
+          {issues.length > pageSize && (
+  <div className="dc-pagination">
+    <span className="dc-pagination-info">
+      Showing {startIndex + 1}–
+      {Math.min(startIndex + pageSize, issues.length)}
+      {" "}of {issues.length} issues
+    </span>
+
+    <div className="dc-pagination-controls">
+      <button
+        type="button"
+        className="dc-page-button"
+        disabled={currentPage === 1}
+        onClick={() =>
+          setCurrentPage((page) => Math.max(1, page - 1))
+        }
+      >
+        ← Previous
+      </button>
+
+      <span className="dc-page-indicator">
+        Page {currentPage} of {totalPages}
+      </span>
+
+      <button
+        type="button"
+        className="dc-page-button"
+        disabled={currentPage >= totalPages}
+        onClick={() =>
+          setCurrentPage((page) =>
+            Math.min(totalPages, page + 1)
+          )
+        }
+      >
+        Next →
+      </button>
+    </div>
+  </div>
+)}
 
           {workload?.hasMore && (
             <p className="dc-pagination-note">
